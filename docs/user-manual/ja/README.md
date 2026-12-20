@@ -1,11 +1,11 @@
-# CC Switch ユーザーマニュアル
+# AI配置切换器 ユーザーマニュアル
 
 > Claude Code / Claude Desktop / Codex / Gemini CLI / Grok Build / OpenCode / OpenClaw / Hermes / Pi / MiniMax Code オールインワンアシスタント
 
 ## 目次構成
 
 ```
-📚 CC Switch ユーザーマニュアル
+📚 AI配置切换器 ユーザーマニュアル
 │
 ├── 1. はじめに
 │   ├── 1.1 ソフトウェア紹介
@@ -94,7 +94,7 @@
 
 | ファイル | 内容 |
 |------|------|
-| [5.1-config-files.md](./5-faq/5.1-config-files.md) | CC Switch のストレージ、CLI 設定ファイル形式 |
+| [5.1-config-files.md](./5-faq/5.1-config-files.md) | AI配置切换器 のストレージ、CLI 設定ファイル形式 |
 | [5.2-questions.md](./5-faq/5.2-questions.md) | よくある質問と回答 |
 | [5.3-deeplink.md](./5-faq/5.3-deeplink.md) | ディープリンクプロトコル、生成と使用方法 |
 | [5.4-env-conflict.md](./5-faq/5.4-env-conflict.md) | 環境変数の競合検出と対処 |
@@ -112,7 +112,7 @@
 
 - ドキュメントバージョン：v4.0.4
 - 最終更新：2026-10-07
-- CC Switch v4.0.4+ 対応
+- AI配置切换器 v4.0.4+ 対応
 
 ### 最近の主な変更（v4.0）
 
@@ -128,5 +128,5 @@
 
 Issue や PR でドキュメントの改善にご協力ください：
 
-- [GitHub Issues](https://github.com/farion1231/cc-switch/issues)
-- [GitHub Repository](https://github.com/farion1231/cc-switch)
+- [GitHub Issues](https://github.com/solivansprvill-droid/cc-switch/issues)
+- [GitHub Repository](https://github.com/solivansprvill-droid/cc-switch)

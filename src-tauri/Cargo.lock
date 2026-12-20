@@ -768,7 +768,7 @@ dependencies = [
 
 [[package]]
 name = "cc-switch"
-version = "4.0.59"
+version = "4.0.60"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -815,6 +815,7 @@ dependencies = [
  "rustls",
  "rustls-native-certs",
  "secret-service",
+ "semver",
  "serde",
  "serde_json",
  "serde_yaml",

@@ -36,6 +36,9 @@ describe("TokenPlus", () => {
         formBaseUrl: "https://api.tokenplus.cn/v1/",
       }),
     );
-    expect(result.current.partnerPromotionKey).toBe("tokenplus");
+    expect(result.current.websiteUrl).toBe(
+      "https://www.tokenplus.cn/workspace",
+    );
+    expect(result.current.partnerPromotionKey).toBeUndefined();
   });
 });

@@ -1687,7 +1687,7 @@ base_url = "http://localhost:11434/v1"
     );
     assert!(
         !providers.contains_key("cc-switch"),
-        "CC Switch's own legacy reroute table: {text}"
+        "AI配置切换器's own legacy reroute table: {text}"
     );
     assert!(
         !providers.contains_key("deepseek"),

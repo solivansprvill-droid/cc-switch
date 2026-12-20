@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Search, SlidersHorizontal, X, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ShopLinks } from "@/components/ShopLinks";
 import { Input } from "@/components/ui/input";
 import { ClaudeIcon, CodexIcon, GeminiIcon } from "@/components/BrandIcons";
 import { ProviderIconBox } from "@/components/ProviderIconBox";
@@ -108,7 +109,7 @@ export function filterPresetEntries(
   return entries.filter((entry) => presetMatches(entry, query, t));
 }
 
-/** 按名称排（中文名按拼音插进字母序），不再有官方 / 赞助商置顶；有排位约定的按 `PRESET_SORT_WEIGHTS` 排 */
+/** 按名称排（中文名按拼音插进字母序），可按 `PRESET_SORT_WEIGHTS` 排 */
 export function getVisiblePresetEntries(
   entries: PresetEntry[],
   { query, t }: { query: string; t: PresetTranslator },
@@ -673,8 +674,8 @@ function PresetPicker({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="shrink-0 px-6 pb-3 pt-4">
-        <div className="relative">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-6 pb-3 pt-4">
+        <div className="relative min-w-48 flex-1">
           <Search
             className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-3"
             strokeWidth={1.5}
@@ -707,6 +708,7 @@ function PresetPicker({
             </button>
           )}
         </div>
+        <ShopLinks />
       </div>
 
       <div className="flex min-h-0 flex-1 gap-4 px-6 pb-4">

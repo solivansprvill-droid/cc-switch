@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import ApiKeyInput from "../ApiKeyInput";
 import { settingsApi } from "@/lib/api";
 import type { ProviderCategory } from "@/types";
+import { ShopLinks } from "@/components/ShopLinks";
 
 interface ApiKeySectionProps {
   id?: string;
@@ -23,7 +24,7 @@ interface ApiKeySectionProps {
   required?: boolean;
   isPartner?: boolean;
   partnerPromotionKey?: string;
-  /** 输入框下方的说明；有推广语时让位给推广语 */
+  /** 输入框下方的说明 */
   hint?: ReactNode;
 }
 
@@ -38,7 +39,6 @@ export function ApiKeySection({
   placeholder,
   disabled,
   required = false,
-  partnerPromotionKey,
   hint,
   error,
 }: ApiKeySectionProps) {
@@ -61,14 +61,14 @@ export function ApiKeySection({
     category !== "official" &&
     category !== "cloud_provider";
 
-  const showLink = shouldShowLink && Boolean(websiteUrl);
-  // 推广语跟着「获取 API Key」走，按输入框说明文字的样式写在框下面（v7 不画推广框）
-  const promotion =
-    showLink && partnerPromotionKey
-      ? t(`providerForm.partnerPromotion.${partnerPromotionKey}`, {
-          defaultValue: "",
-        })
-      : "";
+  const showShops = shouldShowLink && !isDisabled && category !== "official";
+  // 中转站的首页并不是密钥管理页。保留用户配置中的网址和单独的控制台入口。
+  const isRelayHome =
+    (category === "third_party" || category === "aggregator") &&
+    /^https?:\/\/(?!dashboard\.|console\.|portal\.|cloud\.|app\.)[^/?#]+\/?$/i.test(
+      websiteUrl,
+    );
+  const showLink = shouldShowLink && Boolean(websiteUrl) && !isRelayHome;
 
   return (
     <ApiKeyInput
@@ -99,7 +99,16 @@ export function ApiKeySection({
           </a>
         ) : null
       }
-      hint={promotion || hint || undefined}
+      hint={
+        showShops ? (
+          <>
+            {hint && <span className="mb-1 block">{hint}</span>}
+            <ShopLinks />
+          </>
+        ) : (
+          hint
+        )
+      }
       error={error}
     />
   );

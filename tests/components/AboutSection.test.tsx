@@ -95,7 +95,7 @@ describe("AboutSection update button", () => {
     expect(update.checkUpdate).not.toHaveBeenCalled();
   });
 
-  it("keeps the button clickable to install once an update is available", async () => {
+  it("opens the fork download page instead of installing unsigned updates", async () => {
     update.hasUpdate = true;
     update.updateInfo = AVAILABLE;
     await renderAbout();
@@ -106,7 +106,8 @@ describe("AboutSection update button", () => {
     expect(button).toBeEnabled();
 
     await userEvent.click(button);
-    expect(api.installUpdateAndRestart).toHaveBeenCalledTimes(1);
+    expect(api.checkUpdates).toHaveBeenCalledTimes(1);
+    expect(api.installUpdateAndRestart).not.toHaveBeenCalled();
     expect(update.resetDismiss).toHaveBeenCalled();
   });
 
@@ -126,5 +127,24 @@ describe("AboutSection update button", () => {
       screen.getByRole("button", { name: "settings.checkForUpdates" }),
     );
     expect(update.checkUpdate).toHaveBeenCalledTimes(1);
+  });
+  it("shows both stores, attribution, the license and a selectable QQ contact", async () => {
+    await renderAbout();
+    expect(screen.getByText("AI配置切换器")).toBeVisible();
+    expect(screen.getByText("基于 CC Switch 开源项目修改")).toBeVisible();
+    expect(screen.getByText(/QQ：1211650425/)).toBeVisible();
+    expect(screen.getByText(/MIT License · Copyright/)).toBeVisible();
+    for (const [name, url] of [
+      ["人工智能小铺", "https://wzyp.cn/shop/86CA7TA7"],
+      ["人工智能小铺2", "https://www.16688.com.cn/shop/X8888"],
+      ["settings.github", "https://github.com/solivansprvill-droid/cc-switch"],
+      [
+        "settings.officialWebsite",
+        "https://ai-config-switcher.malehaamshf.workers.dev",
+      ],
+    ]) {
+      await userEvent.click(screen.getByRole("button", { name }));
+      expect(api.openExternal).toHaveBeenLastCalledWith(url);
+    }
   });
 });

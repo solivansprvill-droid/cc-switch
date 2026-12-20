@@ -585,7 +585,7 @@ export function ClaudeDesktopProviderForm({
   ];
   const { errorFor, blockSave } = useFormIssues(issues, selectedPresetId ?? "");
 
-  // API Key 获取/邀请链接（与 Claude Code 表单同款，见 ClaudeFormFields）
+  // API Key 获取链接（与 Claude Code 表单同款，见 ClaudeFormFields）
   const apiKeyLinkCategory = activePreset?.category ?? initialData?.category;
   const {
     shouldShowApiKeyLink,

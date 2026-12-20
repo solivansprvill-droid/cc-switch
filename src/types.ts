@@ -30,7 +30,7 @@ export interface Provider {
   sortIndex?: number; // 排序索引（用于自定义拖拽排序）
   // 备注信息
   notes?: string;
-  // 新增：是否为商业合作伙伴
+  // 兼容旧版供应商元数据
   isPartner?: boolean;
   // 可选：供应商元数据（仅存于 ~/.cc-switch/config.json，不写入 live 配置）
   meta?: ProviderMeta;
@@ -201,9 +201,9 @@ export interface ProviderMeta {
   usage_script?: UsageScript;
   // 请求地址管理：测速后自动选择最佳端点
   endpointAutoSelect?: boolean;
-  // 是否为官方合作伙伴
+  // 兼容旧版标记
   isPartner?: boolean;
-  // 合作伙伴促销 key（用于后端识别 PackyCode 等）
+  // 兼容旧版标记，Google 登录识别依赖 google-official
   partnerPromotionKey?: string;
   // API 格式（Claude / Codex 供应商使用）
   // - "anthropic": 原生 Anthropic Messages API 格式，直接透传

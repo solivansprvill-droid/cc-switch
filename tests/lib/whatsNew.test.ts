@@ -87,10 +87,15 @@ describe("language and links", () => {
     expect(resolveWhatsNewLanguage("fr")).toBe("en");
   });
 
-  it("links to the website changelog, Traditional Chinese uses the zh pages", () => {
+  it("opens fork release notes and falls back to history for pre-fork versions", () => {
     expect(changelogUrl("en", "4.0.2")).toBe(
-      "https://ccswitch.io/en/changelog/4.0.2",
+      "https://github.com/solivansprvill-droid/cc-switch/blob/main/CHANGELOG.md",
     );
-    expect(changelogUrl("zh-TW")).toBe("https://ccswitch.io/zh/changelog");
+    expect(changelogUrl("zh", "4.0.60")).toBe(
+      "https://github.com/solivansprvill-droid/cc-switch/releases/tag/v4.0.60",
+    );
+    expect(changelogUrl("zh-TW")).toBe(
+      "https://github.com/solivansprvill-droid/cc-switch/releases",
+    );
   });
 });

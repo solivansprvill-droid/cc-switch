@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 // README 是整页文档，没有逐句回退：哪份漏改了，读者就看到一份半新半旧的页面。
-// 这里拦住最容易漏的两类改动：章节结构和赞助商表。
+// 逐个核对章节、语言导航、产品链接、安装包和常见问题。
 const ROOT = path.resolve(__dirname, "../..");
 
 const READMES = [
@@ -17,26 +17,30 @@ const READMES = [
   ["README_DE.md", "Deutsch"],
 ] as const;
 
-// 简体中文版面向大陆读者，赞助商表有地区版本（国内活动页、中文横幅），
-// 只校验行数；其余各版与英文版逐个链接对齐。
-const REGIONAL_SPONSOR_VARIANTS = new Set(["README_ZH.md"]);
+const REPOSITORY = "https://github.com/solivansprvill-droid/cc-switch";
+const SITE = "https://ai-config-switcher.malehaamshf.workers.dev";
+const SHOPS = [
+  ["人工智能小铺", "https://wzyp.cn/shop/86CA7TA7"],
+  ["人工智能小铺2", "https://www.16688.com.cn/shop/X8888"],
+] as const;
 
 const read = (file: string) => readFileSync(path.join(ROOT, file), "utf8");
 
 const headingLevels = (text: string) =>
   [...text.matchAll(/^(#{1,4}) /gm)].map((m) => m[1].length);
 
-const sponsorSection = (text: string) => {
-  const start = text.search(/^## /m);
-  const next = text.slice(start + 3).search(/^## /m);
-  return text.slice(start, start + 3 + next);
-};
-
 const htmlLinks = (text: string) =>
   [...text.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
 
-const sponsorRows = (text: string) =>
-  (sponsorSection(text).match(/<tr>/g) ?? []).length;
+const version = JSON.parse(read("package.json")).version as string;
+const packages = [
+  "Windows-x64.msi",
+  "Windows-x64-Portable.zip",
+  "macOS-universal.dmg",
+  "Linux-x86_64.deb",
+  "Linux-x86_64.rpm",
+  "Linux-x86_64.AppImage",
+].map((suffix) => `AI-Config-Switcher-v${version}-${suffix}`);
 
 const english = read("README.md");
 
@@ -68,13 +72,57 @@ describe.each(READMES)("%s", (file) => {
     expect(headingLevels(text)).toEqual(headingLevels(english));
   });
 
-  it("keeps the same number of sponsor rows as the English README", () => {
-    expect(sponsorRows(text)).toBe(sponsorRows(english));
+  it("links exactly the two stores in the contact section", () => {
+    const contact = text.split(/^## /m)[1];
+    const links = [...contact.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)].map(
+      ([, label, url]) => [label, url],
+    );
+    expect(links).toEqual(SHOPS);
+    expect(contact).toContain("QQ: 1211650425");
   });
 
-  if (!REGIONAL_SPONSOR_VARIANTS.has(file)) {
-    it("keeps every HTML link and image in the same order as the English README", () => {
-      expect(htmlLinks(text)).toEqual(htmlLinks(english));
-    });
-  }
+  it("shows the product, website, repository and license", () => {
+    expect(text).toMatch(/^# AI配置切换器$/m);
+    expect(text).toContain('src="src/assets/icons/logo.svg"');
+    expect(text).toContain(`](${SITE})`);
+    expect(text).toContain(`](${REPOSITORY})`);
+    expect(text).toContain(`](${REPOSITORY}/releases/latest)`);
+    expect(text).toContain("CC Switch");
+    expect(text).toContain("[MIT](LICENSE)");
+  });
+
+  it("links each package and checksum file from the same release", () => {
+    const assets = [...packages, "SHA256SUMS"];
+    const prefix = `${REPOSITORY}/releases/download/v${version}/`;
+    for (const asset of assets) {
+      expect(text).toContain(`[${asset}](${prefix}${asset})`);
+    }
+    const allowed = new Set([
+      SITE,
+      ...SHOPS.map(([, url]) => url),
+      REPOSITORY,
+      `${REPOSITORY}/releases/latest`,
+      ...assets.map((asset) => prefix + asset),
+    ]);
+    for (const [, link] of text.matchAll(/\]\((https?:\/\/[^)]+)\)/g)) {
+      expect(allowed.has(link), link).toBe(true);
+    }
+  });
+
+  it("keeps the complete feature matrix and FAQ", () => {
+    const rows = (doc: string) =>
+      [...doc.matchAll(/^\| ([^|]+?) \|(?:[^|]*\|){9}$/gm)]
+        .map(([, name]) => name.trim().replace(/^\[([^\]]+)\]\([^)]+\)$/, "$1"))
+        .slice(2);
+    expect(rows(text)).toEqual(rows(english));
+    expect(rows(text).length).toBeGreaterThanOrEqual(19);
+    const questions = (text.match(/^<details>$/gm) ?? []).length;
+    expect(questions).toBeGreaterThanOrEqual(15);
+    expect(questions).toEqual((english.match(/^<details>$/gm) ?? []).length);
+    expect(text.match(/^<\/details>$/gm)).toHaveLength(questions);
+  });
+
+  it("keeps every HTML link and image in the same order as the English README", () => {
+    expect(htmlLinks(text)).toEqual(htmlLinks(english));
+  });
 });

@@ -37,7 +37,7 @@ const LINK_CATEGORIES: ReadonlyArray<ProviderCategory | undefined> = [
   "third_party",
 ];
 
-/** 链接指向：这三类优先用 apiKeyUrl（可能带推广参数），其余用官网 */
+/** 链接指向：这三类优先用 apiKeyUrl，其余用官网 */
 function presetLinkUrl(preset: PresetEntry["preset"]): string {
   if (LINK_CATEGORIES.includes(preset.category)) {
     return preset.apiKeyUrl || preset.websiteUrl || "";
@@ -101,7 +101,7 @@ export function useApiKeyLink({
   }, [selectedPresetId, presetEntries]);
 
   // 没选预设（编辑已有供应商）：供应商不记来源预设，按请求地址反查。
-  // 同一地址的几个预设链接或推广语不一致（如同一家的不同版本）时不猜，退回官网链接。
+  // 同一地址的几个预设链接或识别标记不一致（如同一家的不同版本）时不猜，退回官网链接。
   const matchedPreset = useMemo(() => {
     if (currentPresetEntry) return undefined;
     const target = normalizeBaseUrl(formBaseUrl);
@@ -129,7 +129,7 @@ export function useApiKeyLink({
     return formWebsiteUrl || "";
   }, [linkPreset, formWebsiteUrl]);
 
-  // 提取合作伙伴信息
+  // 兼容旧预设和 Google 官方登录标记
   const isPartner = linkPreset?.isPartner ?? false;
   const partnerPromotionKey = linkPreset?.partnerPromotionKey;
 

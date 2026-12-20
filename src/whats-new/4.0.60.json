@@ -1,0 +1,19 @@
+{
+  "version": "4.0.60",
+  "items": [
+    {
+      "type": "new",
+      "zh": "AI配置切换器启用新图标，在「设置 → 关于」可查看两家店铺和 QQ。",
+      "zh-TW": "AI配置切換器採用新圖示，可在「設定 → 關於」查看兩家商店與 QQ。",
+      "en": "AI配置切换器 has a new icon. Find both shops and the QQ contact in Settings → About.",
+      "ja": "AI配置切换器 のアイコンを刷新。「設定 → このアプリについて」にストアと QQ を掲載。"
+    },
+    {
+      "type": "improve",
+      "zh": "从本项目的 GitHub 发布页手动下载更新，附 SHA-256 校验清单。",
+      "zh-TW": "從本專案的 GitHub 發行頁手動下載更新，附 SHA-256 校驗清單。",
+      "en": "Download updates manually from this project’s GitHub Releases. Use SHA256SUMS to verify the files.",
+      "ja": "GitHub Releases で手動更新。SHA256SUMS で検証できます。"
+    }
+  ]
+}

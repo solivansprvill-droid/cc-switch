@@ -19,7 +19,7 @@ export interface ZCodeProviderPreset extends PresetFamilyFields {
   settingsConfig: ZCodeProviderConfig;
   isOfficial?: boolean;
   isPartner?: boolean;
-  primePartner?: boolean; // 置顶合作伙伴（顶级）：徽章显示为心形
+  primePartner?: boolean;
   partnerPromotionKey?: string;
   category?: ProviderCategory;
   templateValues?: Record<string, TemplateValueConfig>;
@@ -290,14 +290,13 @@ export const zcodeProviderPresets: ZCodeProviderPreset[] = [
     },
   },
 
-  // ===== Sponsors: not in ZCode's catalog, written as a custom API endpoint =====
+  // ===== Additional providers not in ZCode's catalog, written as a custom API endpoint =====
   {
     // https://modelgo.ai/docs/agents/zcode (Chat Completions, base URL ends in /v1).
     // Limits are explicit: without them ZCode asks for 128000 output tokens.
     name: "ModelGo",
     websiteUrl: "https://modelgo.ai",
-    apiKeyUrl:
-      "https://modelgo.ai/?utm_source=cc-switch&utm_medium=sponsorship&utm_content=app&campaign_id=cc-switch&ad_group_id=app",
+    apiKeyUrl: "https://modelgo.ai",
     settingsConfig: {
       name: "ModelGo",
       kind: "openai-compatible",
@@ -323,8 +322,6 @@ export const zcodeProviderPresets: ZCodeProviderPreset[] = [
       },
     },
     category: "aggregator",
-    isPartner: true,
-    partnerPromotionKey: "modelgo",
     icon: "modelgo",
     templateValues: {
       apiKey: {

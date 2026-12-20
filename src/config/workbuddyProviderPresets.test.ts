@@ -53,7 +53,7 @@ describe("workbuddyProviderPresets", () => {
     expect(preset.settingsConfig.models.map((model) => model.id)).toEqual([
       "gpt-6.2-sol",
     ]);
-    expect(preset.partnerPromotionKey).toBe("fastaitoken");
+    expect(preset.partnerPromotionKey).toBeUndefined();
   });
 
   it("adds WorkBuddy-only Chat presets without repeating a Pi one", () => {
@@ -72,16 +72,17 @@ describe("workbuddyProviderPresets", () => {
     }
   });
 
-  it("takes links and sponsor marks from the existing presets", () => {
+  it("keeps clean links when reusing existing presets", () => {
     const packy = byName("PackyCode");
     const pi = piProviderPresets.find((p) => p.name === "PackyCode")!;
     expect(packy.settingsConfig.url).toBe(
       "https://www.packyapi.net/v1/chat/completions",
     );
     expect(packy.apiKeyUrl).toBe(pi.apiKeyUrl);
-    expect(packy.partnerPromotionKey).toBe(pi.partnerPromotionKey);
+    expect(packy.partnerPromotionKey).toBeUndefined();
     // Pi 里没有的从 Codex 预设取
-    expect(byName("PatewayAI").partnerPromotionKey).toBe("patewayai");
+    expect(byName("PatewayAI").apiKeyUrl).toBe("https://pateway.ai");
+    expect(byName("PatewayAI").partnerPromotionKey).toBeUndefined();
   });
 
   it("labels every version of a vendor that has several", () => {

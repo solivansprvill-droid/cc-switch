@@ -1,3 +1,4 @@
+import { PRODUCT_NAME, PROJECT_CREDIT } from "@/config/product";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
@@ -10,10 +11,10 @@ import {
   Loader2,
   RefreshCw,
   Sparkles,
-  Star,
-  X,
+  Store,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SHOPS, SUPPORT_QQ } from "@/config/shops";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/lib/toast";
 import { getVersion } from "@tauri-apps/api/app";
@@ -23,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { WhatsNewDialog } from "@/components/WhatsNewDialog";
 import { startOnboardingTour } from "@/lib/onboardingTour";
 import { WHATS_NEW_ENTRIES, entriesUpTo } from "@/lib/whatsNew";
+import license from "../../../LICENSE?raw";
 import ccswitchLogo from "@/assets/icons/logo.svg";
 import { extractErrorMessage } from "@/utils/errorUtils";
 import { Switch } from "@/components/ui/switch";
@@ -37,19 +39,8 @@ interface AboutSectionProps {
 // 应用自身版本（getVersion，本地毫秒级、无网络）也缓存一份，纯为重挂时免去 loading 闪烁。
 let appVersionCache: string | null = null;
 
-// 邀 Star 条关掉后记在本机（纯界面偏好，不进库、不随云同步）
-const STAR_PROMPT_DISMISSED_KEY = "ccswitch:about:starPromptDismissed";
-
-function readStarPromptDismissed(): boolean {
-  try {
-    return localStorage.getItem(STAR_PROMPT_DISMISSED_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
 /**
- * 设置 → 关于：版本、便携模式、检查更新 / 安装并重启、项目链接。
+ * 设置 → 关于：版本、便携模式、检查更新 / 手动下载、项目链接。
  * 命令行应用的安装与升级在侧栏「应用」页。
  */
 export function AboutSection({
@@ -64,11 +55,7 @@ export function AboutSection({
   const [isLoadingVersion, setIsLoadingVersion] = useState(
     () => appVersionCache === null,
   );
-  const [isDownloading, setIsDownloading] = useState(false);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
-  const [starPromptDismissed, setStarPromptDismissed] = useState(
-    readStarPromptDismissed,
-  );
   const recentEntries = useMemo(
     () => (version ? entriesUpTo(WHATS_NEW_ENTRIES, version) : []),
     [version],
@@ -139,13 +126,13 @@ export function AboutSection({
 
       if (!displayVersion) {
         await settingsApi.openExternal(
-          "https://github.com/farion1231/cc-switch/releases",
+          "https://github.com/solivansprvill-droid/cc-switch/releases",
         );
         return;
       }
 
       await settingsApi.openExternal(
-        `https://github.com/farion1231/cc-switch/releases/tag/${displayVersion}`,
+        `https://github.com/solivansprvill-droid/cc-switch/releases/tag/${displayVersion}`,
       );
     } catch (error) {
       console.error("[AboutSection] Failed to open release notes", error);
@@ -154,16 +141,9 @@ export function AboutSection({
   }, [t, updateInfo?.availableVersion, version]);
 
   const handleOpenGithub = useCallback(() => {
-    void settingsApi.openExternal("https://github.com/farion1231/cc-switch");
-  }, []);
-
-  const handleDismissStarPrompt = useCallback(() => {
-    setStarPromptDismissed(true);
-    try {
-      localStorage.setItem(STAR_PROMPT_DISMISSED_KEY, "1");
-    } catch {
-      // 存不下就只在本次会话里隐藏
-    }
+    void settingsApi.openExternal(
+      "https://github.com/solivansprvill-droid/cc-switch",
+    );
   }, []);
 
   const handleCheckUpdate = useCallback(async () => {
@@ -174,34 +154,20 @@ export function AboutSection({
             updateInfo?.availableVersion ?? "",
           );
         } catch (error) {
-          console.error("[AboutSection] Portable update failed", error);
+          toast.error(t("settings.openReleaseNotesFailed"), {
+            description: extractErrorMessage(error) || undefined,
+          });
         }
         return;
       }
 
-      setIsDownloading(true);
+      resetDismiss();
       try {
-        resetDismiss();
-        const installed = await settingsApi.installUpdateAndRestart();
-        if (!installed) {
-          toast.success(t("settings.upToDate"), { closeButton: true });
-        }
+        await settingsApi.checkUpdates();
       } catch (error) {
-        console.error("[AboutSection] Update failed", error);
-        toast.error(t("settings.updateFailed"), {
+        toast.error(t("settings.openReleaseNotesFailed"), {
           description: extractErrorMessage(error) || undefined,
-          closeButton: true,
         });
-        try {
-          await settingsApi.checkUpdates();
-        } catch (fallbackError) {
-          console.error(
-            "[AboutSection] Failed to open fallback updater",
-            fallbackError,
-          );
-        }
-      } finally {
-        setIsDownloading(false);
       }
       return;
     }
@@ -239,7 +205,7 @@ export function AboutSection({
           className="h-10 w-10 shrink-0 p-1"
         />
         <div className="min-w-0 flex-1">
-          <div className="text-title text-fg-1">CC Switch</div>
+          <div className="text-title text-fg-1">{PRODUCT_NAME}</div>
           <div className="flex flex-wrap items-center gap-2 text-caption text-fg-2">
             {isLoadingVersion ? (
               <Loader2 className="h-3 w-3 animate-spin" />
@@ -262,14 +228,9 @@ export function AboutSection({
           variant={hasUpdate ? "solid" : "neutral"}
           size="regular"
           onClick={handleCheckUpdate}
-          disabled={isChecking || isDownloading || autoUpdateDownloading}
+          disabled={isChecking || autoUpdateDownloading}
         >
-          {isDownloading ? (
-            <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              {t("settings.updating")}
-            </>
-          ) : autoUpdateDownloading ? (
+          {autoUpdateDownloading ? (
             <>
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               {t("autoUpdate.downloadingInline")}
@@ -327,7 +288,7 @@ export function AboutSection({
         </div>
       )}
 
-      {onAutoSave && (
+      {onAutoSave && autoUpdateSupported && (
         // 关于页的其它行是 px-5，这里用 SettingsRow 对齐（SettingsSwitchRow 固定 px-4）
         <SettingsRow
           className="px-5 py-4"
@@ -352,22 +313,24 @@ export function AboutSection({
       )}
 
       <div className="flex flex-wrap items-center gap-2 px-5 py-4">
-        {starPromptDismissed && (
-          <Button
-            type="button"
-            variant="neutral"
-            size="compact"
-            onClick={handleOpenGithub}
-          >
-            <Github className="h-3.5 w-3.5" />
-            {t("settings.github")}
-          </Button>
-        )}
         <Button
           type="button"
           variant="neutral"
           size="compact"
-          onClick={() => settingsApi.openExternal("https://ccswitch.io")}
+          onClick={handleOpenGithub}
+        >
+          <Github className="h-3.5 w-3.5" />
+          {t("settings.github")}
+        </Button>
+        <Button
+          type="button"
+          variant="neutral"
+          size="compact"
+          onClick={() =>
+            settingsApi.openExternal(
+              "https://ai-config-switcher.malehaamshf.workers.dev",
+            )
+          }
         >
           <Globe className="h-3.5 w-3.5" />
           {t("settings.officialWebsite")}
@@ -403,42 +366,35 @@ export function AboutSection({
         </Button>
       </div>
 
-      {/* 下载与更新都走 ccswitch.io，用户不再经过仓库页，邀 Star 单独占一行；按钮即 GitHub 入口。
-          关掉后链接行补回 GitHub 按钮 */}
-      {!starPromptDismissed && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 bg-action-soft py-3.5 ps-5 pe-3">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <Star
-              aria-hidden="true"
-              className="h-5 w-5 shrink-0 animate-[spin_6s_linear_infinite] fill-amber-500 text-amber-500 motion-reduce:animate-none"
-            />
-            <p className="min-w-0 text-body text-fg-1">
-              {t("settings.starPrompt")}
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <Button
-              type="button"
-              variant="neutral"
-              size="compact"
-              onClick={handleOpenGithub}
-            >
-              <Github className="h-3.5 w-3.5" />
-              {t("settings.starOnGithub")}
-            </Button>
-            <Button
-              type="button"
-              variant="quiet"
-              size="icon-compact"
-              onClick={handleDismissStarPrompt}
-              aria-label={t("common.close")}
-              title={t("common.close")}
-            >
-              <X className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        </div>
-      )}
+      <div className="flex flex-wrap items-center gap-3 bg-action-soft px-5 py-4">
+        {SHOPS.map(({ name, url }) => (
+          <Button
+            key={url}
+            type="button"
+            variant="neutral"
+            size="compact"
+            onClick={() => void settingsApi.openExternal(url)}
+          >
+            <Store aria-hidden="true" className="h-3.5 w-3.5" />
+            {name}
+            <ExternalLink aria-hidden="true" className="h-3 w-3" />
+          </Button>
+        ))}
+        <span className="select-text text-body text-fg-1">
+          QQ：{SUPPORT_QQ}
+        </span>
+      </div>
+      <div className="px-5 py-3 text-caption text-fg-2">
+        <p>{PROJECT_CREDIT}</p>
+        <details className="mt-1">
+          <summary className="cursor-pointer">
+            MIT License · Copyright (c) 2025 Jason Young
+          </summary>
+          <pre className="mt-2 select-text whitespace-pre-wrap font-sans">
+            {license}
+          </pre>
+        </details>
+      </div>
 
       <WhatsNewDialog
         open={whatsNewOpen}

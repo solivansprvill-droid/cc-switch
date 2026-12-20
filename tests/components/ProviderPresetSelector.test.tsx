@@ -227,18 +227,19 @@ describe("preset helpers", () => {
         .find((section) => section.group === "thirdparty")
         ?.items.map((item) => item.row.key);
 
-    // FastAIToken 登记了正权重，排在第三方平台最后
-    expect(thirdpartyRows()).toEqual(["gamma", "zeta", "fastaitoken"]);
-    expect(
-      getVisiblePresetEntries(withWeighted, { query: "", t }).at(-1)?.id,
-    ).toBe("fastaitoken");
-
-    // 负权重排在前面
-    PRESET_SORT_WEIGHTS.Zeta = -100;
+    // 默认不为任何供应商指定位置，仍保留通用的权重排序能力。
+    expect(thirdpartyRows()).toEqual(["fastaitoken", "gamma", "zeta"]);
+    PRESET_SORT_WEIGHTS.FastAIToken = 100;
     try {
+      expect(thirdpartyRows()).toEqual(["gamma", "zeta", "fastaitoken"]);
+      expect(
+        getVisiblePresetEntries(withWeighted, { query: "", t }).at(-1)?.id,
+      ).toBe("fastaitoken");
+      PRESET_SORT_WEIGHTS.Zeta = -100;
       expect(thirdpartyRows()).toEqual(["zeta", "gamma", "fastaitoken"]);
     } finally {
       delete PRESET_SORT_WEIGHTS.Zeta;
+      delete PRESET_SORT_WEIGHTS.FastAIToken;
     }
   });
 

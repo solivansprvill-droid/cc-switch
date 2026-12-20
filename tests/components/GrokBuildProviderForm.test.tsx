@@ -3,6 +3,7 @@ import { renderWithQueryClient as render } from "../utils/testQueryClient";
 import userEvent from "@testing-library/user-event";
 import { parse as parseToml } from "smol-toml";
 import { describe, expect, it, vi } from "vitest";
+import { SHOPS } from "@/config/shops";
 import { GrokBuildProviderForm } from "@/components/providers/forms/GrokBuildProviderForm";
 import { expectSaveBlocked } from "../utils/saveBlocked";
 
@@ -50,7 +51,7 @@ describe("GrokBuildProviderForm", () => {
     expect(nameInput?.value).toBe("PatewayAI");
   });
 
-  it("points the get-API-key link at the preset's apiKeyUrl", async () => {
+  it("keeps the provider URL as metadata and replaces registration links with the shops", async () => {
     const user = userEvent.setup();
     const { container } = render(
       <GrokBuildProviderForm
@@ -66,10 +67,13 @@ describe("GrokBuildProviderForm", () => {
       'input[name="websiteUrl"]',
     );
     expect(websiteInput?.value).toBe("https://88api.net");
-    expect(screen.getByRole("link", { name: /API Key/ })).toHaveAttribute(
-      "href",
-      "https://88api.net/sign-up?aff=HSGY",
-    );
+    expect(screen.queryByRole("link", { name: /API Key/ })).toBeNull();
+    for (const { name, url } of SHOPS) {
+      expect(screen.getAllByRole("link", { name })[0]).toHaveAttribute(
+        "href",
+        url,
+      );
+    }
   });
 
   it("submits a complete config.toml payload with Grok defaults", async () => {

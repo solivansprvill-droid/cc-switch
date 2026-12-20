@@ -41,7 +41,7 @@ describe("useApiKeyLink", () => {
     claudePreset(
       "hub",
       "https://hub.example.com",
-      "https://hub.example/key?ref=cc",
+      "https://hub.example/key?tab=api",
       "hub",
     ),
     claudePreset(
@@ -58,8 +58,8 @@ describe("useApiKeyLink", () => {
       formWebsiteUrl: "https://my-note.example",
     });
     expect(link.shouldShowApiKeyLink).toBe(true);
-    expect(link.websiteUrl).toBe("https://hub.example/key?ref=cc");
-    // 推广语跟着链接一起带出来，和添加页一致
+    expect(link.websiteUrl).toBe("https://hub.example/key?tab=api");
+    // 旧版标记能随预设一起读取
     expect(link.isPartner).toBe(true);
     expect(link.partnerPromotionKey).toBe("hub");
   });
@@ -89,14 +89,14 @@ describe("useApiKeyLink", () => {
     expect(link.websiteUrl).toBe("https://my-note.example");
   });
 
-  it("does not guess when presets sharing the link differ in promotion", () => {
+  it("does not guess when presets sharing the link differ in legacy metadata", () => {
     const link = render({
       presetEntries: [
         ...entries,
         claudePreset(
           "hub-2",
           "https://hub.example.com",
-          "https://hub.example/key?ref=cc",
+          "https://hub.example/key?tab=api",
         ),
       ],
       formBaseUrl: "https://hub.example.com",

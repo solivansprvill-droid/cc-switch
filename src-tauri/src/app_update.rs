@@ -63,6 +63,9 @@ pub fn is_portable() -> bool {
         .unwrap_or(false)
 }
 
+// Unsigned releases are downloaded in a browser, never installed by this process.
+pub const MANUAL_UPDATES_ONLY: bool = true;
+
 /// Tauri updater 在 Linux 上只会替换 AppImage；deb / rpm 装的版本由系统包管理器管。
 #[cfg(target_os = "linux")]
 fn platform_supports_self_install() -> bool {
@@ -75,11 +78,14 @@ fn platform_supports_self_install() -> bool {
 }
 
 pub fn auto_install_supported() -> bool {
+    if MANUAL_UPDATES_ONLY {
+        return false;
+    }
     !is_portable() && platform_supports_self_install()
 }
 
 fn enabled() -> bool {
-    crate::settings::get_settings().auto_update_enabled
+    auto_install_supported() && crate::settings::get_settings().auto_update_enabled
 }
 
 fn pending_guard() -> std::sync::MutexGuard<'static, Option<PendingUpdate>> {
@@ -171,6 +177,9 @@ pub fn install_update(update: &Update, bytes: &[u8]) -> Result<(), String> {
 }
 
 pub fn build_updater(app: &AppHandle) -> Result<Updater, String> {
+    if MANUAL_UPDATES_ONLY {
+        return Err("请从 AI配置切换器 的发布页手动下载更新".to_string());
+    }
     let builder = app.updater_builder();
     // Windows 上 updater 以 `msiexec /passive /promptrestart` 安装 MSI。passive 没有模态框、
     // 未指定重启选项时，安装目录里有文件被占用，Windows Installer 会不经确认直接重启系统
@@ -241,7 +250,7 @@ pub async fn download_latest(app: &AppHandle) -> Result<Option<ReadyUpdate>, Str
 /// 开发构建不跑：dev 和正式版共用 `~/.cc-switch/settings.json`，开着开关的话每次 `pnpm dev`
 /// 都会下一遍正式安装包，而 dev 二进制根本装不了。需要时在关于页手动触发。
 pub fn spawn_background_loop(app: AppHandle) {
-    if cfg!(debug_assertions) {
+    if cfg!(debug_assertions) || !auto_install_supported() {
         return;
     }
     tauri::async_runtime::spawn(async move {

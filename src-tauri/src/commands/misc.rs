@@ -84,27 +84,22 @@ pub async fn copy_text_to_clipboard(text: String) -> Result<bool, String> {
 pub async fn check_for_updates(handle: AppHandle) -> Result<bool, String> {
     crate::host_open::open_url(
         &handle,
-        "https://github.com/farion1231/cc-switch/releases/latest",
+        "https://github.com/solivansprvill-droid/cc-switch/releases/latest",
     )
     .map_err(|e| format!("打开更新页面失败: {e}"))?;
 
     Ok(true)
 }
 
-/// 便携版新版本压缩包的下载地址，命名与 release.yml 的「Prepare Windows Assets」一致：
-/// `CC-Switch-v<版本>-Windows[-arm64]-Portable.zip`。版本号不像版本号时返回 None。
+/// Only the x64 portable build is published. Fall back to Releases on other CPUs.
 fn portable_zip_url(version: &str, arm64: bool) -> Option<String> {
-    let version = version.trim().trim_start_matches('v');
-    let looks_like_version = version.starts_with(|c: char| c.is_ascii_digit())
-        && version
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+'));
-    if !looks_like_version {
+    if arm64 {
         return None;
     }
-    let suffix = if arm64 { "-arm64" } else { "" };
+    let version = version.trim();
+    let version = semver::Version::parse(version.strip_prefix('v').unwrap_or(version)).ok()?;
     Some(format!(
-        "https://github.com/farion1231/cc-switch/releases/download/v{version}/CC-Switch-v{version}-Windows{suffix}-Portable.zip"
+        "https://github.com/solivansprvill-droid/cc-switch/releases/download/v{version}/AI-Config-Switcher-v{version}-Windows-x64-Portable.zip"
     ))
 }
 
@@ -115,8 +110,9 @@ pub async fn open_portable_update_download(
     handle: AppHandle,
     version: String,
 ) -> Result<bool, String> {
-    let url = portable_zip_url(&version, cfg!(target_arch = "aarch64"))
-        .unwrap_or_else(|| "https://github.com/farion1231/cc-switch/releases/latest".to_string());
+    let url = portable_zip_url(&version, cfg!(target_arch = "aarch64")).unwrap_or_else(|| {
+        "https://github.com/solivansprvill-droid/cc-switch/releases/latest".to_string()
+    });
     crate::host_open::open_url(&handle, &url).map_err(|e| format!("打开更新页面失败: {e}"))?;
 
     Ok(true)
@@ -1526,7 +1522,7 @@ pub async fn run_tool_lifecycle_action(
                         return Err(if manager == "yarn" {
                             "Yarn Classic (1.x) is required for global installs.".into()
                         } else if manager == "pnpm" {
-                            "pnpm global bin directory is unavailable. Run pnpm setup in your terminal and restart CC Switch.".into()
+                            "pnpm global bin directory is unavailable. Run pnpm setup in your terminal and restart AI配置切换器.".into()
                         } else if manager == "powershell" {
                             "PowerShell is not available.".into()
                         } else if manager == "cmd" {
@@ -3636,13 +3632,10 @@ mod tests {
     #[test]
     fn portable_zip_url_matches_release_asset_names() {
         assert_eq!(
-            portable_zip_url("4.0.12", false).as_deref(),
-            Some("https://github.com/farion1231/cc-switch/releases/download/v4.0.12/CC-Switch-v4.0.12-Windows-Portable.zip")
+            portable_zip_url("v4.0.60", false).as_deref(),
+            Some("https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Windows-x64-Portable.zip")
         );
-        assert_eq!(
-            portable_zip_url("v4.1.0-beta.1", true).as_deref(),
-            Some("https://github.com/farion1231/cc-switch/releases/download/v4.1.0-beta.1/CC-Switch-v4.1.0-beta.1-Windows-arm64-Portable.zip")
-        );
+        assert!(portable_zip_url("v4.0.60", true).is_none());
         for bad in ["", "v", "latest", "4.0/../x", "4.0.0?x=1"] {
             assert!(portable_zip_url(bad, false).is_none(), "{bad}");
         }

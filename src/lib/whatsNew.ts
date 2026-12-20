@@ -88,12 +88,14 @@ export function resolveWhatsNewLanguage(language: string): WhatsNewLanguage {
     : "en";
 }
 
-/** 官网更新日志：不带版本是列表页。官网只有 zh / en / ja，繁中用简中页面 */
+/** Older entries predate the fork. Link them to the local history, not missing tags. */
 export function changelogUrl(
-  language: WhatsNewLanguage,
+  _language: WhatsNewLanguage,
   version?: string,
 ): string {
-  const siteLanguage = language === "zh-TW" ? "zh" : language;
-  const base = `https://ccswitch.io/${siteLanguage}/changelog`;
-  return version ? `${base}/${version}` : base;
+  const repo = "https://github.com/solivansprvill-droid/cc-switch";
+  if (!version) return repo + "/releases";
+  return compareVersions(version, "4.0.60") < 0
+    ? repo + "/blob/main/CHANGELOG.md"
+    : repo + "/releases/tag/v" + version;
 }

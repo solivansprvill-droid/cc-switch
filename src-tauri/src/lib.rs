@@ -651,7 +651,7 @@ pub fn run() {
 
                 // 用户配置存在数据库中，数据库尚未打开时使用保守的 Info 级别。
                 log::set_max_level(log::LevelFilter::Info);
-                log::info!("=== CC Switch v{} started ===", env!("CARGO_PKG_VERSION"));
+                log::info!("=== AI配置切换器 v{} started ===", env!("CARGO_PKG_VERSION"));
             }
 
             #[cfg(unix)]
@@ -664,17 +664,7 @@ pub fn run() {
             #[cfg(target_os = "windows")]
             set_windows_app_user_model_id(app.handle());
 
-            // 注册 Updater 插件（桌面端）；放在 logger 之后，确保失败可诊断。
-            #[cfg(desktop)]
-            {
-                if let Err(e) = app
-                    .handle()
-                    .plugin(tauri_plugin_updater::Builder::new().build())
-                {
-                    // 若配置不完整（如缺少 pubkey），跳过 Updater 而不中断应用
-                    log::warn!("初始化 Updater 插件失败，已跳过：{e}");
-                }
-            }
+            // Unsigned distribution: the update check only reads our GitHub release metadata.
 
             // 注入 AppHandle 给 usage_events，让无 AppHandle 持有的写日志路径
             // 也能向前端推送 `usage-log-recorded`。
@@ -2374,7 +2364,7 @@ fn show_migration_error_dialog(app: &tauri::AppHandle, error: &str) -> bool {
         format!(
             "从旧版本迁移配置时发生错误：\n\n{error}\n\n\
             您的数据尚未丢失，旧配置文件仍然保留。\n\
-            建议回退到旧版本 CC Switch 以保护数据。\n\n\
+            建议回退到旧版本 AI配置切换器 以保护数据。\n\n\
             点击「重试」重新尝试迁移\n\
             点击「退出」关闭程序（可回退版本后重新打开）"
         )
@@ -2382,7 +2372,7 @@ fn show_migration_error_dialog(app: &tauri::AppHandle, error: &str) -> bool {
         format!(
             "An error occurred while migrating configuration:\n\n{error}\n\n\
             Your data is NOT lost - the old config file is still preserved.\n\
-            Consider rolling back to an older CC Switch version.\n\n\
+            Consider rolling back to an older AI配置切换器 version.\n\n\
             Click 'Retry' to attempt migration again\n\
             Click 'Exit' to close the program"
         )
@@ -2447,7 +2437,7 @@ fn show_database_init_error_dialog(
             Common causes include: newer database version, corrupted file, permission issues, or low disk space.\n\n\
             Suggestions:\n\
             1) Back up the entire config directory (including cc-switch.db)\n\
-            2) If you see “database version is newer”, please upgrade CC Switch\n\
+            2) If you see “database version is newer”, please upgrade AI配置切换器\n\
             3) If this happened right after upgrading, consider rolling back to export/backup then upgrade again\n\n\
             Click 'Retry' to attempt initialization again\n\
             Click 'Exit' to close the program",
@@ -2862,9 +2852,9 @@ mod tests {
 
         assert_eq!(
             macos_app_bundle_from_binary(Path::new(
-                "/Applications/CC Switch.app/Contents/MacOS/cc-switch"
+                "/Applications/AI配置切换器.app/Contents/MacOS/cc-switch"
             )),
-            Some(PathBuf::from("/Applications/CC Switch.app"))
+            Some(PathBuf::from("/Applications/AI配置切换器.app"))
         );
         assert_eq!(
             macos_app_bundle_from_binary(Path::new("/repo/src-tauri/target/debug/cc-switch")),
@@ -2906,7 +2896,7 @@ mod tests {
         let mut waiter = build_macos_relaunch_command(
             old_pid,
             &opener,
-            Path::new("/Applications/CC Switch.app"),
+            Path::new("/Applications/AI配置切换器.app"),
             Path::new("/usr/bin/false"),
             &args,
         )
@@ -2923,7 +2913,7 @@ mod tests {
         assert!(waiter.wait().unwrap().success());
         assert_eq!(
             std::fs::read_to_string(&record).unwrap(),
-            "exited\n-n\n/Applications/CC Switch.app\n--args\n--flag\ntwo words\n"
+            "exited\n-n\n/Applications/AI配置切换器.app\n--args\n--flag\ntwo words\n"
         );
     }
 }

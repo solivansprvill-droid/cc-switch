@@ -1,6 +1,5 @@
 use crate::error::AppError;
 use tauri::{AppHandle, Emitter};
-use tauri_plugin_updater::UpdaterExt;
 
 /// 应用更新下载进度（通过 `update-download-progress` 事件发给前端）。
 #[derive(Clone, serde::Serialize)]
@@ -556,16 +555,48 @@ pub async fn download_app_update(
 /// 已是最新版本，但数据库仍不兼容（通常由第三方客户端或更高版本创建），应提示用户
 /// 升级无法解决，而不是让其反复尝试。
 #[tauri::command]
-pub async fn check_app_update_available(app: AppHandle) -> Result<Option<String>, String> {
-    let updater = app
-        .updater_builder()
+pub async fn check_app_update_available() -> Result<Option<String>, String> {
+    // Read metadata only. Never accept executable URLs from the API response.
+    let response = reqwest::Client::builder()
+        .user_agent(concat!("AI-Config-Switcher/", env!("CARGO_PKG_VERSION")))
+        .timeout(std::time::Duration::from_secs(30))
         .build()
-        .map_err(|e| format!("初始化更新器失败: {e}"))?;
-    let update = updater
-        .check()
+        .map_err(|e| e.to_string())?
+        .get("https://api.github.com/repos/solivansprvill-droid/cc-switch/releases/latest")
+        .send()
         .await
+        .and_then(reqwest::Response::error_for_status)
         .map_err(|e| format!("检查更新失败: {e}"))?;
-    Ok(update.map(|u| u.version))
+    #[derive(serde::Deserialize)]
+    struct Release {
+        tag_name: String,
+    }
+    let release: Release = response.json().await.map_err(|e| e.to_string())?;
+    newer_stable_release(&release.tag_name, env!("CARGO_PKG_VERSION"))
+}
+
+fn newer_stable_release(tag: &str, current: &str) -> Result<Option<String>, String> {
+    let version =
+        semver::Version::parse(tag.strip_prefix('v').unwrap_or(tag)).map_err(|e| e.to_string())?;
+    let installed = semver::Version::parse(current).map_err(|e| e.to_string())?;
+    Ok(
+        (version.pre.is_empty() && version.cmp_precedence(&installed).is_gt())
+            .then(|| version.to_string()),
+    )
+}
+
+#[test]
+fn release_checks_accept_only_newer_stable_versions() {
+    assert_eq!(
+        newer_stable_release("v4.0.60", "4.0.59")
+            .unwrap()
+            .as_deref(),
+        Some("4.0.60")
+    );
+    for tag in ["4.0.59", "v4.0.58", "v4.1.0-beta.1", "v4.0.59+build.1"] {
+        assert_eq!(newer_stable_release(tag, "4.0.59").unwrap(), None);
+    }
+    assert!(newer_stable_release("v4.0.60/other", "4.0.59").is_err());
 }
 
 /// 获取 app_config_dir 覆盖配置 (从 Store)

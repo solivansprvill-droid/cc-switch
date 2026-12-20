@@ -66,7 +66,7 @@ pub(crate) fn write_and_commit<T>(
         if let Some(expected) = &written {
             if snapshot(path)? != *expected {
                 return Err(AppError::Conflict(format!(
-                    "Config changed after CC Switch wrote it; refusing to roll back {}",
+                    "Config changed after AI配置切换器 wrote it; refusing to roll back {}",
                     path.display()
                 )));
             }
@@ -660,7 +660,7 @@ mod tests {
         let mut refreshed = ProviderService::list(&state, AppType::Mcode).unwrap();
         let mut edited = refreshed.swap_remove(&provider.id).unwrap();
         assert_eq!(edited.name, "Renamed in MCode");
-        edited.notes = Some("Edited in CC Switch".into());
+        edited.notes = Some("Edited in AI配置切换器".into());
         ProviderService::update(&state, AppType::Mcode, None, edited).unwrap();
         assert_eq!(
             get_providers().unwrap()[&provider.id]["name"],

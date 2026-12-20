@@ -14,7 +14,7 @@ import { getPiThinkingProfile } from "./piThinkingProfiles";
  * Completions 接口。写成 Pi 的形状，和 Pi 预设走同一套转换；不改 Pi 预设本身，Kimi Code、
  * Qoder CLI 等也从它派生。
  *
- * 官网、Key 链接、图标、赞助标记按 `name` 从已有预设取，这里只写 Chat 地址和模型。
+ * 官网、Key 链接、图标按 `name` 从已有预设取，这里只写 Chat 地址和模型。
  * 地址于 2026-12-07 核对（AICodeMirror、AWS Bedrock 于 2026-12-10 补）：
  * 多数用假 Key 对比真实路径和编造路径的响应，其余按官方文档；都没有用真 Key 请求过。
  *
@@ -495,9 +495,6 @@ function toPiPreset(entry: ChatPreset): PiProviderPreset {
     family: source.family,
     planKey: source.planKey,
     regionKey: source.regionKey,
-    isPartner: source.isPartner,
-    primePartner: source.primePartner,
-    partnerPromotionKey: source.partnerPromotionKey,
     theme: source.theme,
     icon: source.icon,
     iconColor: source.iconColor,

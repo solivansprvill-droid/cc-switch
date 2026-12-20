@@ -320,7 +320,7 @@ fn detects_workbuddy_processes_but_not_look_alikes() {
     ));
     assert!(is_workbuddy_process("/opt/WorkBuddy/workbuddy"));
     assert!(!is_workbuddy_process(
-        "/tmp/target/bundle/macos/CC Switch Dev WorkBuddy.app/Contents/MacOS/cc-switch"
+        "/tmp/target/bundle/macos/AI配置切换器 Dev WorkBuddy.app/Contents/MacOS/cc-switch"
     ));
     assert!(!is_workbuddy_process(
         "/Applications/CodeBuddy.app/Contents/MacOS/Electron"

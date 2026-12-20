@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { getVersion } from "@tauri-apps/api/app";
 
 export type UpdateChannel = "stable" | "beta";
@@ -44,26 +45,15 @@ export async function getCurrentVersion(): Promise<string> {
 }
 
 export async function checkForUpdate(
-  opts: CheckOptions = {},
+  _opts: CheckOptions = {},
 ): Promise<
   { status: "up-to-date" } | { status: "available"; info: UpdateInfo }
 > {
-  // 动态引入，避免在未安装插件时导致打包期问题
-  const { check } = await import("@tauri-apps/plugin-updater");
-
-  const currentVersion = await getCurrentVersion();
-  const update = await check({ timeout: opts.timeout ?? 30000 } as any);
-
-  if (!update) {
-    return { status: "up-to-date" };
-  }
-
-  const info: UpdateInfo = {
-    currentVersion,
-    availableVersion: (update as any).version ?? "",
-    notes: (update as any).notes,
-    pubDate: (update as any).date,
-  };
-
-  return { status: "available", info };
+  // The native check has a 30-second timeout and only returns a validated version.
+  const [currentVersion, availableVersion] = await Promise.all([
+    getCurrentVersion(),
+    invoke<string | null>("check_app_update_available"),
+  ]);
+  if (!availableVersion) return { status: "up-to-date" };
+  return { status: "available", info: { currentVersion, availableVersion } };
 }

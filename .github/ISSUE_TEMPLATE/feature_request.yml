@@ -10,12 +10,12 @@ body:
       label: Self Checks / 自检
       options:
         - label: |
-            I have read the [FAQ](https://github.com/farion1231/cc-switch#faq) section in README.
-            我已阅读 README 中的[常见问题](https://github.com/farion1231/cc-switch/blob/main/README_ZH.md#常见问题)。
+            I have read the [FAQ](https://github.com/solivansprvill-droid/cc-switch#faq) section in README.
+            我已阅读 README 中的[常见问题](https://github.com/solivansprvill-droid/cc-switch/blob/main/README_ZH.md#常见问题)。
           required: true
         - label: |
-            I have searched for [existing issues](https://github.com/farion1231/cc-switch/issues), including closed ones.
-            我已搜索过[已有的 Issue](https://github.com/farion1231/cc-switch/issues)，包括已关闭的。
+            I have searched for [existing issues](https://github.com/solivansprvill-droid/cc-switch/issues), including closed ones.
+            我已搜索过[已有的 Issue](https://github.com/solivansprvill-droid/cc-switch/issues)，包括已关闭的。
           required: true
 
   - type: textarea
@@ -31,8 +31,8 @@ body:
     attributes:
       label: Related App / 涉及应用
       description: |
-        Select all that apply. Choose General for CC Switch itself or Other for an unlisted app.
-        可多选。涉及 CC Switch 自身功能请选择「通用」，未列出的应用请选择「其他」。
+        Select all that apply. Choose General for AI配置切换器 itself or Other for an unlisted app.
+        可多选。涉及 AI配置切换器 自身功能请选择「通用」，未列出的应用请选择「其他」。
       multiple: true
       options:
         - Antigravity

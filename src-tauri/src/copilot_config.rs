@@ -1131,7 +1131,7 @@ fn transact<T>(
                 restore.discard();
             }
             log::warn!(
-                "{} changed after CC Switch wrote it; not rolling back",
+                "{} changed after AI配置切换器 wrote it; not rolling back",
                 path.display()
             );
             return Ok(());

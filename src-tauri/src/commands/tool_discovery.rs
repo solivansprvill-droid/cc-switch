@@ -3113,7 +3113,7 @@ impl CliLookupError {
         match self {
             Self::Missing => format!("{tool} is not installed"),
             Self::Disabled => {
-                format!("No enabled installation of {tool} is available in CC Switch")
+                format!("No enabled installation of {tool} is available in AI配置切换器")
             }
             Self::Unrunnable => format!("No installed CLI for {tool} could run"),
             Self::Ambiguous => {

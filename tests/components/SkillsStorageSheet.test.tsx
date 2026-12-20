@@ -117,7 +117,7 @@ describe("SkillsStorageSheet", () => {
     });
   });
 
-  it("shows the real CC Switch folder and opens it", async () => {
+  it("shows the real AI配置切换器 folder and opens it", async () => {
     m.openDir.mockResolvedValue(undefined);
     renderDialog();
 

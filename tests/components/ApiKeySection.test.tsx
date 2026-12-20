@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { SHOPS } from "@/config/shops";
 import { ApiKeySection } from "@/components/providers/forms/shared/ApiKeySection";
 
 const { openExternal } = vi.hoisted(() => ({
@@ -18,7 +19,6 @@ const { toast } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/toast", () => ({ toast }));
 
-// 测试的 i18n 是空资源，推广语传了 defaultValue: "" 会变成空串；这里让 t() 原样返回 key
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -40,15 +40,21 @@ function renderSection(
 }
 
 describe("ApiKeySection", () => {
-  it("shows the preset's promotion under the input next to the API Key link", () => {
-    renderSection();
+  it("keeps the key console separate and opens both shops without sending form data", async () => {
+    openExternal.mockClear();
+    renderSection({ value: "user-key", hint: "Keep this hint" });
 
     expect(
       screen.getByRole("link", { name: /providerForm\.getApiKey/ }),
     ).toHaveAttribute("href", "https://example.com/keys");
-    expect(
-      screen.getByText("providerForm.partnerPromotion.kimi"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Keep this hint")).toBeVisible();
+    for (const { name, url } of SHOPS) {
+      const shop = screen.getByRole("link", { name });
+      expect(shop).toHaveAttribute("href", url);
+      await userEvent.click(shop);
+      expect(openExternal).toHaveBeenCalledWith(url);
+    }
+    expect(openExternal).toHaveBeenCalledTimes(2);
   });
 
   it("opens the API Key website via settingsApi.openExternal", async () => {
@@ -62,18 +68,19 @@ describe("ApiKeySection", () => {
     expect(openExternal).toHaveBeenCalledWith("https://example.com/keys");
   });
 
-  it("hides the promotion when the API Key link is hidden", () => {
+  it("hides the shops on official login forms", () => {
     renderSection({ category: "official", shouldShowLink: false });
-
-    expect(
-      screen.queryByText("providerForm.partnerPromotion.kimi"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
-  it("renders nothing extra for presets without a promotion", () => {
-    const { container } = renderSection({ partnerPromotionKey: undefined });
-
-    expect(container.querySelector("p")).toBeNull();
+  it("does not present a relay home page as a key console", () => {
+    renderSection({
+      partnerPromotionKey: undefined,
+      websiteUrl: "https://relay.example/",
+    });
+    expect(
+      screen.getAllByRole("link").map((link) => link.getAttribute("href")),
+    ).toEqual(SHOPS.map(({ url }) => url));
   });
 
   it("turns off autocorrect and auto-capitalization on the key input", () => {

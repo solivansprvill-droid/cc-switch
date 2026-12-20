@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import zh from "@/i18n/locales/zh.json";
+import { SHOPS } from "@/config/shops";
 import { ApiKeySection } from "@/components/providers/forms/shared/ApiKeySection";
 
 describe("TokenPlus description", () => {
-  it("renders the complete Chinese introduction below the key input", async () => {
+  it("shows both shops instead of a legacy provider introduction", async () => {
     const i18n = createInstance();
     await i18n.init({ lng: "zh", resources: { zh: { translation: zh } } });
     render(
@@ -21,8 +22,13 @@ describe("TokenPlus description", () => {
         />
       </I18nextProvider>,
     );
-    expect(
-      screen.getByText(zh.providerForm.partnerPromotion.tokenplus),
-    ).toBeVisible();
+    for (const { name, url } of SHOPS) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", url);
+    }
+    expect(screen.queryByText(/TokenPlus/i)).toBeNull();
+    expect(screen.getByRole("link", { name: /获取 API Key/ })).toHaveAttribute(
+      "href",
+      "https://www.tokenplus.cn/workspace",
+    );
   });
 });

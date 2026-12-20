@@ -5,6 +5,12 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # 发布调用时禁用路径过滤，三个平台均执行全量测试。
+  workflow_call:
+    inputs:
+      release_gate:
+        type: boolean
+        default: false
   # 每周一次全量：push 到 main 也按路径过滤后，靠它在缓存被淘汰后重新建起来
   schedule:
     - cron: "41 19 * * 0" # 周一 03:41（北京时间）
@@ -40,12 +46,12 @@ jobs:
       # On pull_request the filter reads changed files via the API (no checkout);
       # on push it needs a local git history to diff against.
       - name: Checkout
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && !inputs.release_gate
         uses: actions/checkout@v6
 
       - name: Detect changed paths
         id: filter
-        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && !inputs.release_gate)
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
           filters: |
@@ -227,8 +233,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # 只有 build:renderer 写 dist/，其余 4 项为只读检查；并发跑完再按项回放日志，避免输出交错。
+      # 发版时，测试和检查全部通过后才由打包任务构建 renderer。
       - name: Run frontend checks & node unit tests
+        env:
+          RELEASE_GATE: ${{ inputs.release_gate }}
         shell: bash
         run: |
           set -euo pipefail
@@ -239,16 +247,18 @@ jobs:
             "typecheck"
             "format:check"
             "knip"
-            "build:renderer"
             "node unit tests"
           )
           cmds=(
             "pnpm typecheck"
             "pnpm format:check"
             "pnpm knip"
-            "pnpm build:renderer"
             "pnpm test:unit --project=node-unisolated --project=node-isolated"
           )
+          if [ "$RELEASE_GATE" != "true" ]; then
+            names+=("build:renderer")
+            cmds+=("pnpm build:renderer")
+          fi
           pids=()
 
           for i in "${!cmds[@]}"; do
@@ -618,8 +628,14 @@ jobs:
     steps:
       - name: Require every job to pass or be skipped
         env:
+          RELEASE_GATE: ${{ inputs.release_gate }}
+          TEST_JOBS: ${{ needs.frontend.result }} ${{ needs.frontend-tests.result }} ${{ needs.backend.result }}
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
+          if [ "$RELEASE_GATE" = true ] && [ "$TEST_JOBS" != "success success success" ]; then
+            echo "::error::Release requires frontend, jsdom and backend tests; got $TEST_JOBS"
+            exit 1
+          fi
           echo "Upstream results: $RESULTS"
           for r in $RESULTS; do
             case "$r" in

@@ -17,7 +17,7 @@ describe("error utilities", () => {
 
     expect(
       translatePiProviderMutationError(
-        "Pi models.json changed outside CC Switch",
+        "Pi models.json changed outside AI配置切换器",
         t,
       ),
     ).toBe("pi.provider.writeConflict");

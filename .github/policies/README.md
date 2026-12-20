@@ -8,7 +8,7 @@ GitHub stores the active policy in repository settings. To enable these two
 workflows, a repository administrator runs this once from the repository root.
 
 ```sh
-gh api --method POST repos/farion1231/cc-switch/actions/policies \
+gh api --method POST repos/solivansprvill-droid/cc-switch/actions/policies \
   --input .github/policies/pr-triage.json
 ```
 
