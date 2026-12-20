@@ -17,8 +17,8 @@
             Id="*"
             Name="{{product_name}}"
             UpgradeCode="{{upgrade_code}}"
-            Language="!(loc.TauriLanguage)"
-            Codepage="!(loc.TauriCodepage)"
+            Language="2052"
+            Codepage="936"
             Manufacturer="{{manufacturer}}"
             Version="{{version}}">
 
@@ -29,7 +29,7 @@
                  Compressed="yes"
                  InstallScope="perUser"
                  InstallPrivileges="limited"
-                 SummaryCodepage="!(loc.TauriCodepage)"/>
+                 SummaryCodepage="936"/>
 
         <!-- https://docs.microsoft.com/en-us/windows/win32/msi/reinstallmode -->
         <!-- reinstall all files; rewrite all registry entries; reinstall all shortcuts -->
@@ -322,7 +322,7 @@
 
         {{#each merge_modules as |msm| ~}}
         <DirectoryRef Id="TARGETDIR">
-            <Merge Id="{{ msm.name }}" SourceFile="{{ msm.path }}" DiskId="1" Language="!(loc.TauriLanguage)" />
+            <Merge Id="{{ msm.name }}" SourceFile="{{ msm.path }}" DiskId="1" Language="2052" />
         </DirectoryRef>
 
         <Feature Id="{{ msm.name }}" Title="{{ msm.name }}" AllowAdvertise="no" Display="hidden" Level="1">
