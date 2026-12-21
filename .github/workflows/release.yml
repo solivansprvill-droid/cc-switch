@@ -219,6 +219,13 @@ jobs:
         with:
           pattern: binary-*
           path: macos-binaries
+      - name: Free disk space for DMG packaging
+        shell: bash
+        run: |
+          df -h /
+          rm -rf ~/Library/Caches/* ~/.cache/* ~/.cargo/registry ~/.cargo/git 2>/dev/null || true
+          pnpm store prune || true
+          df -h /
       - name: Merge both architectures, package and verify the disk image
         shell: bash
         env:
@@ -239,7 +246,7 @@ jobs:
           ln -s /Applications dmg-stage/Applications
           cp LICENSE dmg-stage/
           dmg="release-assets/AI-Config-Switcher-$TAG-macOS-universal.dmg"
-          hdiutil create -volname "AI配置切换器" -srcfolder dmg-stage -format UDZO "$dmg"
+          hdiutil create -size 400m -volname "AI配置切换器" -srcfolder dmg-stage -format UDZO "$dmg"
           hdiutil verify "$dmg"
       - uses: actions/upload-artifact@v7
         with:
