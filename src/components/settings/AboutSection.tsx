@@ -67,6 +67,7 @@ export function AboutSection({
     checkUpdate,
     resetDismiss,
     isChecking,
+    error: updateCheckError,
     autoUpdateSupported,
     autoUpdateDownloading,
     readyUpdate,
@@ -146,6 +147,17 @@ export function AboutSection({
     );
   }, []);
 
+  // The release page works independently of the GitHub API and its rate limit.
+  const handleOpenLatestRelease = useCallback(async () => {
+    try {
+      await settingsApi.checkUpdates();
+    } catch (error) {
+      toast.error(t("settings.openReleaseNotesFailed"), {
+        description: extractErrorMessage(error) || undefined,
+      });
+    }
+  }, [t]);
+
   const handleCheckUpdate = useCallback(async () => {
     if (hasUpdate) {
       if (isPortable) {
@@ -162,13 +174,7 @@ export function AboutSection({
       }
 
       resetDismiss();
-      try {
-        await settingsApi.checkUpdates();
-      } catch (error) {
-        toast.error(t("settings.openReleaseNotesFailed"), {
-          description: extractErrorMessage(error) || undefined,
-        });
-      }
+      await handleOpenLatestRelease();
       return;
     }
 
@@ -182,10 +188,16 @@ export function AboutSection({
       toast.error(t("settings.checkUpdateFailed"), {
         description: extractErrorMessage(error) || undefined,
         closeButton: true,
+        duration: 12000,
+        action: {
+          label: t("dbUpgrade.openReleases"),
+          onClick: handleOpenLatestRelease,
+        },
       });
     }
   }, [
     checkUpdate,
+    handleOpenLatestRelease,
     hasUpdate,
     isPortable,
     resetDismiss,
@@ -313,6 +325,15 @@ export function AboutSection({
       )}
 
       <div className="flex flex-wrap items-center gap-2 px-5 py-4">
+        <Button
+          type="button"
+          variant={updateCheckError ? "solid" : "neutral"}
+          size="compact"
+          onClick={handleOpenLatestRelease}
+        >
+          <Download aria-hidden="true" className="h-3.5 w-3.5" />
+          {t("dbUpgrade.openReleases")}
+        </Button>
         <Button
           type="button"
           variant="neutral"

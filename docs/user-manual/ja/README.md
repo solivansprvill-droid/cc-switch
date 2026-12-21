@@ -110,9 +110,9 @@
 
 ## バージョン情報
 
-- ドキュメントバージョン：v4.0.4
-- 最終更新：2026-10-07
-- AI配置切换器 v4.0.4+ 対応
+- ドキュメントバージョン：v4.0.61
+- 最終更新：2026-12-21
+- AI配置切换器 v4.0.61 対応 · [最新の安定版](https://github.com/solivansprvill-droid/cc-switch/releases/latest)
 
 ### 最近の主な変更（v4.0）
 
@@ -126,7 +126,7 @@
 
 ## コントリビュート
 
-Issue や PR でドキュメントの改善にご協力ください：
+ドキュメントを改善するには、プルリクエストを送るか、公式サイトの QQ 連絡先までお知らせください：
 
-- [GitHub Issues](https://github.com/solivansprvill-droid/cc-switch/issues)
+- [公式サイトと連絡先](https://ai-config-switcher.malehaamshf.workers.dev)
 - [GitHub Repository](https://github.com/solivansprvill-droid/cc-switch)

@@ -5,6 +5,12 @@ AI配置切换器 · release history. Entries before 4.0.60 describe CC Switch.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.61] - 2026-12-21
+
+- 检查更新时优先读取本仓库最新发布页的版本号，网络不支持时再查询 GitHub API；「关于」提供独立的手动下载入口。
+- Claude Desktop 配置显示为「AI配置切换器」，再次应用时按原 ID 更新名称，不重复创建或丢失用户设置。
+- 修正多语言用户手册的产品名称和手动更新步骤。
+
 ## [4.0.60] - 2026-12-20
 
 - AI配置切换器：全新桌面与托盘图标，保留已有工具配置和数据格式。

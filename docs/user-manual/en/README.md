@@ -110,9 +110,9 @@
 
 ## Version Information
 
-- Documentation version: v4.0.4
-- Last updated: 2026-10-07
-- Applicable to AI配置切换器 v4.0.4+
+- Documentation version: v4.0.61
+- Last updated: 2026-12-21
+- Applicable to AI配置切换器 v4.0.61 · [Latest stable release](https://github.com/solivansprvill-droid/cc-switch/releases/latest)
 
 ### Recent Major Changes (v4.0)
 
@@ -126,7 +126,7 @@
 
 ## Contributing
 
-Feel free to submit Issues or PRs to improve the documentation:
+To improve the documentation, submit a pull request or use the QQ contact on the website:
 
-- [GitHub Issues](https://github.com/solivansprvill-droid/cc-switch/issues)
+- [Website and contact](https://ai-config-switcher.malehaamshf.workers.dev)
 - [GitHub Repository](https://github.com/solivansprvill-droid/cc-switch)

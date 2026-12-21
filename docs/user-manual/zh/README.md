@@ -110,9 +110,9 @@
 
 ## 版本信息
 
-- 文档版本：v4.0.4
-- 最后更新：2026-10-07
-- 适用于 AI配置切换器 v4.0.4+
+- 文档版本：v4.0.61
+- 最后更新：2026-12-21
+- 适用于 AI配置切换器 v4.0.61 · [最新正式版](https://github.com/solivansprvill-droid/cc-switch/releases/latest)
 
 ### 近期主要变化（v4.0）
 
@@ -126,7 +126,7 @@
 
 ## 贡献
 
-欢迎提交 Issue 或 PR 改进文档：
+欢迎提交 PR 改进文档，或通过官网上的 QQ 反馈问题：
 
-- [GitHub Issues](https://github.com/solivansprvill-droid/cc-switch/issues)
+- [官网与联系](https://ai-config-switcher.malehaamshf.workers.dev)
 - [GitHub Repository](https://github.com/solivansprvill-droid/cc-switch)

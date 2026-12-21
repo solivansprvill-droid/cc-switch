@@ -1,6 +1,6 @@
 {
   "name": "cc-switch",
-  "version": "4.0.60",
+  "version": "4.0.61",
   "description": "AI配置切换器 · 统一管理 AI 编程工具配置",
   "type": "module",
   "scripts": {

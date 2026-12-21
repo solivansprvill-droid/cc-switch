@@ -1,6 +1,6 @@
 # 更新摘要（应用内弹窗）
 
-用户升级后第一次打开 CC Switch，会弹一个窗口，列出从上次看过的版本到当前版本之间每一版的几条摘要。数据就是这个目录下的文件，构建时打进安装包（`src/lib/whatsNew.ts`），弹窗不联网。
+用户升级后第一次打开 AI配置切换器，会弹一个窗口，列出从上次看过的版本到当前版本之间每一版的几条摘要。数据就是这个目录下的文件，构建时打进安装包（`src/lib/whatsNew.ts`），弹窗不联网。
 
 从 4.0.60 起，更新详情指向本仓库的 [GitHub Releases](https://github.com/solivansprvill-droid/cc-switch/releases)。更早的版本保留在 [历史记录](../../CHANGELOG.md)。
 

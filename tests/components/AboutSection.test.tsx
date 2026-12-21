@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AboutSection } from "@/components/settings/AboutSection";
+import { toast } from "@/lib/toast";
 
 const update = vi.hoisted(() => ({
   hasUpdate: false,
@@ -128,6 +129,60 @@ describe("AboutSection update button", () => {
     );
     expect(update.checkUpdate).toHaveBeenCalledTimes(1);
   });
+
+  it("can open Releases without waiting for an API check or downloading anything", async () => {
+    update.isChecking = true;
+    await renderAbout();
+    expect(api.checkUpdates).not.toHaveBeenCalled();
+    await userEvent.click(
+      screen.getByRole("button", { name: "dbUpgrade.openReleases" }),
+    );
+    expect(api.checkUpdates).toHaveBeenCalledTimes(1);
+    expect(update.checkUpdate).not.toHaveBeenCalled();
+    expect(api.installUpdateAndRestart).not.toHaveBeenCalled();
+  });
+
+  it.each(["HTTP 403", "offline"])(
+    "offers a manual fallback after %s without automatically opening the browser",
+    async (message) => {
+      update.checkUpdate.mockRejectedValueOnce(new Error(message));
+      await renderAbout();
+      await userEvent.click(
+        screen.getByRole("button", { name: "settings.checkForUpdates" }),
+      );
+      expect(api.checkUpdates).not.toHaveBeenCalled();
+      expect(api.openExternal).not.toHaveBeenCalled();
+      expect(toast.error).toHaveBeenCalledWith(
+        "settings.checkUpdateFailed",
+        expect.objectContaining({
+          action: {
+            label: "dbUpgrade.openReleases",
+            onClick: expect.any(Function),
+          },
+        }),
+      );
+      const action = vi.mocked(toast.error).mock.calls.at(-1)?.[1]?.action;
+      if (!action || typeof action !== "object" || !("onClick" in action)) {
+        throw new Error("Missing release action");
+      }
+      action.onClick({} as React.MouseEvent<HTMLButtonElement>);
+      expect(api.checkUpdates).toHaveBeenCalledTimes(1);
+      expect(api.installUpdateAndRestart).not.toHaveBeenCalled();
+    },
+  );
+
+  it("shows an error if the system cannot open the release page", async () => {
+    api.checkUpdates.mockRejectedValueOnce(new Error("Browser unavailable"));
+    await renderAbout();
+    await userEvent.click(
+      screen.getByRole("button", { name: "dbUpgrade.openReleases" }),
+    );
+    expect(toast.error).toHaveBeenCalledWith(
+      "settings.openReleaseNotesFailed",
+      expect.objectContaining({ description: "Browser unavailable" }),
+    );
+  });
+
   it("shows both stores, attribution, the license and a selectable QQ contact", async () => {
     await renderAbout();
     expect(screen.getByText("AI配置切换器")).toBeVisible();

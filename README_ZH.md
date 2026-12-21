@@ -42,24 +42,24 @@ Claude Code、Codex、Gemini CLI 等 AI 编程工具各有各的配置格式。�
 
 按系统选择安装包。更新时请从[发布页](https://github.com/solivansprvill-droid/cc-switch/releases/latest)手动下载新版。本版未进行代码签名或 Apple 公证。
 
-| 系统 | 安装包 · v4.0.60 |
+| 系统 | 安装包 · v4.0.61 |
 | --- | --- |
-| Windows x64 · 安装版 | [AI-Config-Switcher-v4.0.60-Windows-x64.msi](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Windows-x64.msi) |
-| Windows x64 · 便携版，解压后运行 | [AI-Config-Switcher-v4.0.60-Windows-x64-Portable.zip](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Windows-x64-Portable.zip) |
-| macOS · Apple Silicon / Intel | [AI-Config-Switcher-v4.0.60-macOS-universal.dmg](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-macOS-universal.dmg) |
-| Linux x86_64 · Debian / Ubuntu | [AI-Config-Switcher-v4.0.60-Linux-x86_64.deb](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Linux-x86_64.deb) |
-| Linux x86_64 · RPM | [AI-Config-Switcher-v4.0.60-Linux-x86_64.rpm](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Linux-x86_64.rpm) |
-| Linux x86_64 · AppImage | [AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage) |
+| Windows x64 · 安装版 | [AI-Config-Switcher-v4.0.61-Windows-x64.msi](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Windows-x64.msi) |
+| Windows x64 · 便携版，解压后运行 | [AI-Config-Switcher-v4.0.61-Windows-x64-Portable.zip](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Windows-x64-Portable.zip) |
+| macOS · Apple Silicon / Intel | [AI-Config-Switcher-v4.0.61-macOS-universal.dmg](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-macOS-universal.dmg) |
+| Linux x86_64 · Debian / Ubuntu | [AI-Config-Switcher-v4.0.61-Linux-x86_64.deb](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Linux-x86_64.deb) |
+| Linux x86_64 · RPM | [AI-Config-Switcher-v4.0.61-Linux-x86_64.rpm](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Linux-x86_64.rpm) |
+| Linux x86_64 · AppImage | [AI-Config-Switcher-v4.0.61-Linux-x86_64.AppImage](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Linux-x86_64.AppImage) |
 
 **macOS**: 打开 DMG，将应用拖入“应用程序”文件夹。
 
 ### 校验下载文件
 
-下载同一版本的 [SHA256SUMS](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/SHA256SUMS)。在下载目录中运行对应命令，文件名按实际下载的包替换。安装前，确认计算结果与清单中该文件的 SHA-256 一致。
+下载同一版本的 [SHA256SUMS](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/SHA256SUMS)。在下载目录中运行对应命令，文件名按实际下载的包替换。安装前，确认计算结果与清单中该文件的 SHA-256 一致。
 
-- Windows (PowerShell): `Get-FileHash -Algorithm SHA256 .\AI-Config-Switcher-v4.0.60-Windows-x64.msi`
-- macOS: `shasum -a 256 AI-Config-Switcher-v4.0.60-macOS-universal.dmg`
-- Linux: `sha256sum AI-Config-Switcher-v4.0.60-Linux-x86_64.deb`
+- Windows (PowerShell): `Get-FileHash -Algorithm SHA256 .\AI-Config-Switcher-v4.0.61-Windows-x64.msi`
+- macOS: `shasum -a 256 AI-Config-Switcher-v4.0.61-macOS-universal.dmg`
+- Linux: `sha256sum AI-Config-Switcher-v4.0.61-Linux-x86_64.deb`
 
 ## 快速开始
 
@@ -321,7 +321,7 @@ AI配置切换器 不会自动识别 WSL。请在「设置 → 应用配置」�
 AppImage 会强制 `GDK_BACKEND=x11`（走 XWayland）以规避历史上的原生 Wayland 崩溃。但在较新的 Wayland + NVIDIA 环境下，这会导致网页内容区点不动（标题栏按钮仍可点）、窗口缩放后黑屏。可用内置的逃生开关切回原生 Wayland：
 
 ```bash
-CC_SWITCH_GDK_BACKEND=wayland ./AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage
+CC_SWITCH_GDK_BACKEND=wayland ./AI-Config-Switcher-v4.0.61-Linux-x86_64.AppImage
 ```
 
 如果你是从桌面图标启动的，请把它写进 `.desktop` 的 `Exec=` 行（如 `env CC_SWITCH_GDK_BACKEND=wayland /path/to/AppImage`），或在会话环境中设置。该变量是通用的：在 tiling Wayland 合成器（sway/Hyprland）下若出现点击失效，可反过来设 `CC_SWITCH_GDK_BACKEND=x11`。不设置则保持默认行为。
@@ -334,7 +334,7 @@ CC_SWITCH_GDK_BACKEND=wayland ./AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage
 WebKitGTK 2.54.4 及以上版本在 GPU 渲染设备可用时会启用 WebView 加速，并通过共享内存传输画面。如果遇到白屏、绘制异常或调整窗口大小时崩溃，退出 AI配置切换器 后可用 `CC_SWITCH_DISABLE_GPU=1` 重新启动。
 
 ```bash
-CC_SWITCH_DISABLE_GPU=1 ./AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage
+CC_SWITCH_DISABLE_GPU=1 ./AI-Config-Switcher-v4.0.61-Linux-x86_64.AppImage
 ```
 
 </details>

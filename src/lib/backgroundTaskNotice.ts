@@ -1,5 +1,6 @@
 import i18n from "@/i18n";
 import { toast } from "@/lib/toast";
+import { settingsApi } from "@/lib/api/settings";
 import { usageApi } from "@/lib/api/usage";
 import { queryClient } from "@/lib/query";
 import { MODELS_DEV_SYNC_CONFIG_QUERY_KEY } from "@/lib/modelsDevAutoSync";
@@ -92,6 +93,14 @@ export function notifyBackgroundTaskFailed(
         detail,
       }),
       action: {
+        label: i18n.t("dbUpgrade.openReleases"),
+        onClick: () => {
+          void settingsApi.checkUpdates().catch(() => {
+            toast.error(i18n.t("settings.openReleaseNotesFailed"));
+          });
+        },
+      },
+      cancel: {
         label: i18n.t("backgroundTask.mute"),
         onClick: () => mute(task),
       },

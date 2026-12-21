@@ -42,24 +42,24 @@ Claude Code、Codex、Gemini CLI などの AI コーディングツールは、�
 
 お使いの OS に合うファイルを選んでください。更新時は[リリースページ](https://github.com/solivansprvill-droid/cc-switch/releases/latest)から最新版を手動でダウンロードしてください。本ビルドはコード署名および Apple の公証を受けていません。
 
-| 対象 OS | ファイル · v4.0.60 |
+| 対象 OS | ファイル · v4.0.61 |
 | --- | --- |
-| Windows x64 · インストーラー | [AI-Config-Switcher-v4.0.60-Windows-x64.msi](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Windows-x64.msi) |
-| Windows x64 · ポータブル版（展開して実行） | [AI-Config-Switcher-v4.0.60-Windows-x64-Portable.zip](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Windows-x64-Portable.zip) |
-| macOS · Apple Silicon / Intel | [AI-Config-Switcher-v4.0.60-macOS-universal.dmg](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-macOS-universal.dmg) |
-| Linux x86_64 · Debian / Ubuntu | [AI-Config-Switcher-v4.0.60-Linux-x86_64.deb](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Linux-x86_64.deb) |
-| Linux x86_64 · RPM | [AI-Config-Switcher-v4.0.60-Linux-x86_64.rpm](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Linux-x86_64.rpm) |
-| Linux x86_64 · AppImage | [AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage) |
+| Windows x64 · インストーラー | [AI-Config-Switcher-v4.0.61-Windows-x64.msi](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Windows-x64.msi) |
+| Windows x64 · ポータブル版（展開して実行） | [AI-Config-Switcher-v4.0.61-Windows-x64-Portable.zip](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Windows-x64-Portable.zip) |
+| macOS · Apple Silicon / Intel | [AI-Config-Switcher-v4.0.61-macOS-universal.dmg](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-macOS-universal.dmg) |
+| Linux x86_64 · Debian / Ubuntu | [AI-Config-Switcher-v4.0.61-Linux-x86_64.deb](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Linux-x86_64.deb) |
+| Linux x86_64 · RPM | [AI-Config-Switcher-v4.0.61-Linux-x86_64.rpm](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Linux-x86_64.rpm) |
+| Linux x86_64 · AppImage | [AI-Config-Switcher-v4.0.61-Linux-x86_64.AppImage](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Linux-x86_64.AppImage) |
 
 **macOS**: DMG を開き、アプリを「アプリケーション」フォルダにドラッグします。
 
 ### ダウンロードしたファイルの確認
 
-同じリリースの [SHA256SUMS](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/SHA256SUMS) をダウンロードします。ダウンロード先のフォルダで、ファイル名を実際のものに置き換えて次のコマンドを実行します。インストール前に、結果が一覧の該当ファイルの SHA-256 と一致することを確認してください。
+同じリリースの [SHA256SUMS](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/SHA256SUMS) をダウンロードします。ダウンロード先のフォルダで、ファイル名を実際のものに置き換えて次のコマンドを実行します。インストール前に、結果が一覧の該当ファイルの SHA-256 と一致することを確認してください。
 
-- Windows (PowerShell): `Get-FileHash -Algorithm SHA256 .\AI-Config-Switcher-v4.0.60-Windows-x64.msi`
-- macOS: `shasum -a 256 AI-Config-Switcher-v4.0.60-macOS-universal.dmg`
-- Linux: `sha256sum AI-Config-Switcher-v4.0.60-Linux-x86_64.deb`
+- Windows (PowerShell): `Get-FileHash -Algorithm SHA256 .\AI-Config-Switcher-v4.0.61-Windows-x64.msi`
+- macOS: `shasum -a 256 AI-Config-Switcher-v4.0.61-macOS-universal.dmg`
+- Linux: `sha256sum AI-Config-Switcher-v4.0.61-Linux-x86_64.deb`
 
 ## クイックスタート
 
@@ -321,7 +321,7 @@ AI配置切换器 は WSL を自動では認識しません。「設定 → ア�
 AppImage は過去のネイティブ Wayland クラッシュを避けるため `GDK_BACKEND=x11`（XWayland）を強制します。新しい Wayland + NVIDIA 環境ではこれが原因で Web コンテンツ領域がクリックできなくなり（タイトルバーのボタンは動作します）、リサイズ時に黒画面になることがあります。内蔵のエスケープハッチでネイティブ Wayland に戻せます：
 
 ```bash
-CC_SWITCH_GDK_BACKEND=wayland ./AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage
+CC_SWITCH_GDK_BACKEND=wayland ./AI-Config-Switcher-v4.0.61-Linux-x86_64.AppImage
 ```
 
 デスクトップアイコンから起動する場合は、`.desktop` の `Exec=` 行に追記するか（例：`env CC_SWITCH_GDK_BACKEND=wayland /path/to/AppImage`）、セッション環境で設定してください。この変数は汎用です：タイル型 Wayland コンポジタ（sway/Hyprland）でクリックが効かない場合は、逆に `CC_SWITCH_GDK_BACKEND=x11` を試してください。未設定の場合は既定の動作のままです。
@@ -334,7 +334,7 @@ CC_SWITCH_GDK_BACKEND=wayland ./AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage
 WebKitGTK 2.54.4 以降で GPU レンダリングデバイスが使える場合、AI配置切换器 は WebView のアクセラレーションを有効にし、共有メモリで画面を転送します。画面が真っ白になる、描画が乱れる、ウィンドウのリサイズでクラッシュするといった場合は、AI配置切换器 を終了して `CC_SWITCH_DISABLE_GPU=1` を付けて起動し直してください。
 
 ```bash
-CC_SWITCH_DISABLE_GPU=1 ./AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage
+CC_SWITCH_DISABLE_GPU=1 ./AI-Config-Switcher-v4.0.61-Linux-x86_64.AppImage
 ```
 
 </details>

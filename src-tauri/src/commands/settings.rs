@@ -556,23 +556,64 @@ pub async fn download_app_update(
 /// 升级无法解决，而不是让其反复尝试。
 #[tauri::command]
 pub async fn check_app_update_available() -> Result<Option<String>, String> {
-    // Read metadata only. Never accept executable URLs from the API response.
-    let response = reqwest::Client::builder()
+    // GitHub's public latest-release redirect does not consume anonymous REST quota.
+    // Never follow a redirect or let a response choose the download host.
+    let client = reqwest::Client::builder()
         .user_agent(concat!("AI-Config-Switcher/", env!("CARGO_PKG_VERSION")))
-        .timeout(std::time::Duration::from_secs(30))
+        .timeout(std::time::Duration::from_secs(12))
+        .redirect(reqwest::redirect::Policy::none())
         .build()
-        .map_err(|e| e.to_string())?
-        .get("https://api.github.com/repos/solivansprvill-droid/cc-switch/releases/latest")
-        .send()
-        .await
-        .and_then(reqwest::Response::error_for_status)
-        .map_err(|e| format!("检查更新失败: {e}"))?;
+        .map_err(|e| e.to_string())?;
+    let tag = latest_release_tag(
+        &client,
+        "https://github.com/solivansprvill-droid/cc-switch/releases/latest",
+        "https://api.github.com/repos/solivansprvill-droid/cc-switch/releases/latest",
+    )
+    .await?;
+    newer_stable_release(&tag, env!("CARGO_PKG_VERSION"))
+}
+
+fn tag_from_release_location(location: &str) -> Option<&str> {
+    const TAG_PATH: &str = "/solivansprvill-droid/cc-switch/releases/tag/";
+    let path = location
+        .strip_prefix("https://github.com")
+        .unwrap_or(location);
+    let tag = path.strip_prefix(TAG_PATH)?;
+    let version = semver::Version::parse(tag.strip_prefix('v')?).ok()?;
+    (version.pre.is_empty() && version.build.is_empty()).then_some(tag)
+}
+
+async fn latest_release_tag(
+    client: &reqwest::Client,
+    page: &str,
+    api: &str,
+) -> Result<String, String> {
+    // Some networks block HEAD requests. Fall back to the repository's JSON API.
+    if let Ok(response) = client.head(page).send().await {
+        if response.status().is_redirection() {
+            if let Some(tag) = response
+                .headers()
+                .get(reqwest::header::LOCATION)
+                .and_then(|value| value.to_str().ok())
+                .and_then(tag_from_release_location)
+            {
+                return Ok(tag.to_string());
+            }
+        }
+    }
+
     #[derive(serde::Deserialize)]
     struct Release {
         tag_name: String,
     }
+    let response = client
+        .get(api)
+        .send()
+        .await
+        .and_then(reqwest::Response::error_for_status)
+        .map_err(|e| format!("检查更新失败: {e}"))?;
     let release: Release = response.json().await.map_err(|e| e.to_string())?;
-    newer_stable_release(&release.tag_name, env!("CARGO_PKG_VERSION"))
+    Ok(release.tag_name)
 }
 
 fn newer_stable_release(tag: &str, current: &str) -> Result<Option<String>, String> {
@@ -634,6 +675,85 @@ mod tests {
         CodexThirdPartyHistoryProviderBucketMigration, LocalMigrations, S3SyncSettings,
         WebDavSyncSettings,
     };
+
+    #[test]
+    fn latest_release_location_is_restricted_to_our_stable_tags() {
+        let path = "/solivansprvill-droid/cc-switch/releases/tag/v4.0.61";
+        for prefix in ["", "https://github.com"] {
+            let location = format!("{prefix}{path}");
+            assert_eq!(super::tag_from_release_location(&location), Some("v4.0.61"));
+        }
+        for location in [
+            format!("https://example.org{path}"),
+            format!("https://github.com.example.org{path}"),
+            format!("{path}-beta.1"),
+            format!("{path}+build"),
+            format!("{path}/other"),
+            format!("{path}?redirect=1"),
+            path.replace("solivansprvill-droid", "someone-else"),
+        ] {
+            assert_eq!(super::tag_from_release_location(&location), None);
+        }
+    }
+
+    #[tokio::test]
+    async fn release_check_handles_quota_and_blocked_head_without_following_redirects() {
+        use axum::{
+            http::StatusCode,
+            routing::{get, head},
+            Json, Router,
+        };
+        let app = Router::new()
+            .route(
+                "/latest",
+                head(|| async {
+                    (
+                        StatusCode::FOUND,
+                        [(
+                            "location",
+                            "/solivansprvill-droid/cc-switch/releases/tag/v4.0.61",
+                        )],
+                    )
+                }),
+            )
+            .route(
+                "/blocked",
+                head(|| async { StatusCode::METHOD_NOT_ALLOWED }),
+            )
+            .route("/limited", get(|| async { StatusCode::FORBIDDEN }))
+            .route(
+                "/json",
+                get(|| async { Json(serde_json::json!({"tag_name":"v4.0.62"})) }),
+            );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let client = reqwest::Client::builder()
+            .no_proxy()
+            .redirect(reqwest::redirect::Policy::none())
+            .build()
+            .unwrap();
+        let latest = format!("{base}/latest");
+        let blocked = format!("{base}/blocked");
+        let limited = format!("{base}/limited");
+        let api = format!("{base}/json");
+        assert_eq!(
+            super::latest_release_tag(&client, &latest, &limited)
+                .await
+                .unwrap(),
+            "v4.0.61"
+        );
+        assert_eq!(
+            super::latest_release_tag(&client, &blocked, &api)
+                .await
+                .unwrap(),
+            "v4.0.62"
+        );
+        assert!(super::latest_release_tag(&client, &blocked, &limited)
+            .await
+            .is_err());
+        server.abort();
+    }
 
     #[test]
     fn save_settings_preserves_backend_owned_fields_and_omitted_sync_configs() {

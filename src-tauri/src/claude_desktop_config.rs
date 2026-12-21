@@ -19,8 +19,9 @@ use crate::mode::state::{self, PendingTarget};
 use crate::provider::{ClaudeDesktopMode, Provider};
 use crate::provider_kind::ProviderKind;
 
+// Claude Desktop keys existing profiles by ID, not by their display name.
 pub const PROFILE_ID: &str = "00000000-0000-4000-8000-000000157210";
-pub const PROFILE_NAME: &str = "CC Switch";
+pub const PROFILE_NAME: &str = "AI配置切换器";
 
 #[cfg(any(target_os = "macos", windows, target_os = "linux", test))]
 const CONFIG_FILE: &str = "claude_desktop_config.json";
@@ -1407,7 +1408,7 @@ fn gateway_profile_patch(profile: Value) -> JsonPatch {
     patch
 }
 
-/// `configLibrary/_meta.json`：`entries` 里登记 CC Switch 的 profile，`appliedId`
+/// `configLibrary/_meta.json`：`entries` 里登记本应用的 profile，`appliedId`
 /// 指向当前生效的那个。已有条目原位更新，不挪位置。
 struct MetaPatch {
     applied: bool,
@@ -3294,6 +3295,39 @@ mod tests {
             profile.get("inferenceModels").is_none(),
             "the previous provider's models must not linger"
         );
+    }
+
+    #[test]
+    fn claude_desktop_rebrands_the_legacy_profile_in_place_on_every_switch() {
+        const LEGACY_ID: &str = "00000000-0000-4000-8000-000000157210";
+        let temp = TempDir::new().expect("tempdir");
+        let paths = test_paths(temp.path());
+        let db = test_db();
+        let unrelated = json!({"id": "user-profile", "name": "CC Switch"});
+        write_json_file(
+            &paths.meta_path,
+            &json!({
+                "entries": [
+                    {"id": LEGACY_ID, "name": "CC Switch", "note": "kept"},
+                    unrelated
+                ],
+                "appliedId": LEGACY_ID
+            }),
+        )
+        .expect("seed legacy meta");
+
+        for provider in [direct_provider("a"), direct_provider_with_models("b")] {
+            apply_provider_to_paths(&db, &provider, &paths).expect("switch provider");
+            let meta: Value = read_json_file(&paths.meta_path).expect("read meta");
+            assert_eq!(meta["appliedId"], json!(LEGACY_ID));
+            assert_eq!(
+                meta["entries"],
+                json!([
+                    {"id": LEGACY_ID, "name": "AI配置切换器", "note": "kept"},
+                    unrelated
+                ])
+            );
+        }
     }
 
     #[test]

@@ -1,0 +1,19 @@
+{
+  "version": "4.0.61",
+  "items": [
+    {
+      "type": "fix",
+      "zh": "检查更新优先读取最新发布页；遇到限流也可以手动打开。",
+      "zh-TW": "檢查更新不再依賴 GitHub API 配額，也能直接開啟發行頁。",
+      "en": "Check for updates without using GitHub API quota, or open the release page directly.",
+      "ja": "GitHub API の制限時にも更新を確認でき、リリースページも直接開けます。"
+    },
+    {
+      "type": "fix",
+      "zh": "Claude Desktop 配置显示新名称，保留已有配置和设置。",
+      "zh-TW": "Claude Desktop 設定檔顯示新名稱，保留既有設定。",
+      "en": "Claude Desktop shows the new profile name and keeps your existing settings.",
+      "ja": "Claude Desktop の設定を保持したままプロファイルの表示名を更新します。"
+    }
+  ]
+}

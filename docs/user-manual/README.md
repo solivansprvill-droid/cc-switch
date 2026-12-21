@@ -12,11 +12,11 @@
 
 ## Version / 版本 / バージョン
 
-- Documentation version: v3.16.0
-- Last updated: 2026-05-29
-- Compatible with AI配置切换器 v3.16.0+
+- Documentation version: v4.0.61
+- Last updated: 2026-12-21
+- Compatible with AI配置切换器 v4.0.61
 
 ## Links
 
-- [GitHub Issues](https://github.com/solivansprvill-droid/cc-switch/issues)
+- [Latest release / 最新版本 / 最新版](https://github.com/solivansprvill-droid/cc-switch/releases/latest)
 - [GitHub Repository](https://github.com/solivansprvill-droid/cc-switch)

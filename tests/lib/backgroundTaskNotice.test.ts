@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const warning = vi.fn();
 const success = vi.fn();
+const checkUpdates = vi.fn(async () => {});
 const getModelsDevSyncConfig = vi.fn();
 const saveModelsDevSyncConfig = vi.fn();
 
@@ -11,19 +12,25 @@ vi.mock("@/lib/toast", () => ({
 vi.mock("@/lib/api/usage", () => ({
   usageApi: { getModelsDevSyncConfig, saveModelsDevSyncConfig },
 }));
+vi.mock("@/lib/api/settings", () => ({ settingsApi: { checkUpdates } }));
 
 async function load() {
   vi.resetModules();
   return import("@/lib/backgroundTaskNotice");
 }
 
-type Options = { action: { onClick: () => void }; description: string };
+type Options = {
+  action: { label: string; onClick: () => void };
+  cancel?: { onClick: () => void };
+  description: string;
+};
 const lastOptions = () => warning.mock.calls.at(-1)?.[1] as Options;
 
 describe("notifyBackgroundTaskFailed", () => {
   beforeEach(() => {
     warning.mockReset();
     success.mockReset();
+    checkUpdates.mockClear();
     getModelsDevSyncConfig.mockReset();
     saveModelsDevSyncConfig.mockReset();
     localStorage.clear();
@@ -52,10 +59,20 @@ describe("notifyBackgroundTaskFailed", () => {
     expect(lastOptions().description).not.toContain("offline");
   });
 
+  it("only opens the release page after the user clicks the fallback", async () => {
+    const { notifyBackgroundTaskFailed } = await load();
+    notifyBackgroundTaskFailed("updateCheck", "HTTP 403");
+    const { default: i18n } = await import("@/i18n");
+    expect(lastOptions().action.label).toBe(i18n.t("dbUpgrade.openReleases"));
+    expect(checkUpdates).not.toHaveBeenCalled();
+    lastOptions().action.onClick();
+    expect(checkUpdates).toHaveBeenCalledTimes(1);
+  });
+
   it("stays quiet in later launches after the user mutes the update check", async () => {
     const first = await load();
     first.notifyBackgroundTaskFailed("updateCheck", "offline");
-    lastOptions().action.onClick();
+    lastOptions().cancel?.onClick();
 
     const next = await load();
     next.notifyBackgroundTaskFailed("updateCheck", "offline");

@@ -42,24 +42,24 @@
 
 Выберите пакет для своей системы. Для обновления скачайте новую версию вручную со [страницы выпусков](https://github.com/solivansprvill-droid/cc-switch/releases/latest). У пакетов нет цифровой подписи, а приложение для macOS не прошло нотариальную проверку Apple.
 
-| Платформа | Пакет · v4.0.60 |
+| Платформа | Пакет · v4.0.61 |
 | --- | --- |
-| Windows x64 · Установщик | [AI-Config-Switcher-v4.0.60-Windows-x64.msi](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Windows-x64.msi) |
-| Windows x64 · Портативная версия (распакуйте архив) | [AI-Config-Switcher-v4.0.60-Windows-x64-Portable.zip](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Windows-x64-Portable.zip) |
-| macOS · Apple Silicon / Intel | [AI-Config-Switcher-v4.0.60-macOS-universal.dmg](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-macOS-universal.dmg) |
-| Linux x86_64 · Debian / Ubuntu | [AI-Config-Switcher-v4.0.60-Linux-x86_64.deb](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Linux-x86_64.deb) |
-| Linux x86_64 · RPM | [AI-Config-Switcher-v4.0.60-Linux-x86_64.rpm](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Linux-x86_64.rpm) |
-| Linux x86_64 · AppImage | [AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage) |
+| Windows x64 · Установщик | [AI-Config-Switcher-v4.0.61-Windows-x64.msi](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Windows-x64.msi) |
+| Windows x64 · Портативная версия (распакуйте архив) | [AI-Config-Switcher-v4.0.61-Windows-x64-Portable.zip](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Windows-x64-Portable.zip) |
+| macOS · Apple Silicon / Intel | [AI-Config-Switcher-v4.0.61-macOS-universal.dmg](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-macOS-universal.dmg) |
+| Linux x86_64 · Debian / Ubuntu | [AI-Config-Switcher-v4.0.61-Linux-x86_64.deb](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Linux-x86_64.deb) |
+| Linux x86_64 · RPM | [AI-Config-Switcher-v4.0.61-Linux-x86_64.rpm](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Linux-x86_64.rpm) |
+| Linux x86_64 · AppImage | [AI-Config-Switcher-v4.0.61-Linux-x86_64.AppImage](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/AI-Config-Switcher-v4.0.61-Linux-x86_64.AppImage) |
 
 **macOS**: Откройте DMG и перетащите приложение в папку «Программы».
 
 ### Проверка загрузки
 
-Скачайте [SHA256SUMS](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.60/SHA256SUMS) из того же выпуска. Выполните команду для своей системы в папке загрузок, при необходимости заменив имя файла. Перед установкой сравните результат со значением SHA-256 для этого файла в списке.
+Скачайте [SHA256SUMS](https://github.com/solivansprvill-droid/cc-switch/releases/download/v4.0.61/SHA256SUMS) из того же выпуска. Выполните команду для своей системы в папке загрузок, при необходимости заменив имя файла. Перед установкой сравните результат со значением SHA-256 для этого файла в списке.
 
-- Windows (PowerShell): `Get-FileHash -Algorithm SHA256 .\AI-Config-Switcher-v4.0.60-Windows-x64.msi`
-- macOS: `shasum -a 256 AI-Config-Switcher-v4.0.60-macOS-universal.dmg`
-- Linux: `sha256sum AI-Config-Switcher-v4.0.60-Linux-x86_64.deb`
+- Windows (PowerShell): `Get-FileHash -Algorithm SHA256 .\AI-Config-Switcher-v4.0.61-Windows-x64.msi`
+- macOS: `shasum -a 256 AI-Config-Switcher-v4.0.61-macOS-universal.dmg`
+- Linux: `sha256sum AI-Config-Switcher-v4.0.61-Linux-x86_64.deb`
 
 ## Быстрый старт
 
@@ -321,7 +321,7 @@ AI配置切换器 не определяет WSL автоматически. В �
 AppImage принудительно устанавливает `GDK_BACKEND=x11` (XWayland), чтобы избежать исторического сбоя нативного Wayland. В новых конфигурациях Wayland + NVIDIA из-за этого область веб-содержимого может не реагировать на клики (кнопки заголовка окна продолжают работать) и чернеть при изменении размера. Запустите с опциональной «аварийной лазейкой», чтобы вернуться к нативному Wayland:
 
 ```bash
-CC_SWITCH_GDK_BACKEND=wayland ./AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage
+CC_SWITCH_GDK_BACKEND=wayland ./AI-Config-Switcher-v4.0.61-Linux-x86_64.AppImage
 ```
 
 Если вы запускаете из значка на рабочем столе, добавьте её в строку `Exec=` файла `.desktop` (например, `env CC_SWITCH_GDK_BACKEND=wayland /path/to/AppImage`) или задайте в окружении сессии. Переменная универсальна: в тайловых композиторах Wayland (sway/Hyprland), где клики не срабатывают, попробуйте вместо этого `CC_SWITCH_GDK_BACKEND=x11`. Если оставить её незаданной, сохраняется поведение по умолчанию.
@@ -334,7 +334,7 @@ CC_SWITCH_GDK_BACKEND=wayland ./AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage
 В WebKitGTK 2.54.4 и новее при доступном GPU-устройстве отрисовки AI配置切换器 включает ускорение WebView и передаёт кадры через общую память. Если окно остаётся пустым, появляются артефакты отрисовки или приложение падает при изменении размера окна, закройте AI配置切换器 и запустите его снова с `CC_SWITCH_DISABLE_GPU=1`.
 
 ```bash
-CC_SWITCH_DISABLE_GPU=1 ./AI-Config-Switcher-v4.0.60-Linux-x86_64.AppImage
+CC_SWITCH_DISABLE_GPU=1 ./AI-Config-Switcher-v4.0.61-Linux-x86_64.AppImage
 ```
 
 </details>
